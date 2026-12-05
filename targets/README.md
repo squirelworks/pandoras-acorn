@@ -2,7 +2,7 @@
 
 One folder per app we might export to. Every target reads the same neutral export (JSON plus a media manifest with lossless masters). Each one records what it needs in generic terms.
 
-Exporters for open formats go in `exporters/<target>/`. Exporters for closed formats are built and kept outside this repo.
+Exporters for open formats go in `exporters/<target>/`. Exporters for closed formats are not explored in this repo.
 
 | Target | Format | Status |
 |---|---|---|

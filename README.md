@@ -9,7 +9,7 @@ A clean-room generator for language course content packs. It works only from ind
 - **One shared course layout** (`schema/`, `curriculum/`). It has levels, units, lessons and activities, all built over language-neutral *concepts*, so one curriculum and one image set serve every language.
 - **One folder per language** (`langs/<code>/`). Each holds config, a lexicon, grammar templates, phonology and its sources. Adding a language should be a data job, not new code.
 - **A step-by-step pipeline** (`pipeline/`). The steps are select, realize, image, TTS, pronunciation list, QA and export. Each step is cached, and native-speaker review is a required gate.
-- **Output.** Neutral JSON plus a media manifest. Anyone can use it. Converting it into a format for a particular app happens outside this repo.
+- **Output.** Neutral JSON plus a media manifest. Anyone can use it. Exporters for open formats live in `exporters/`; closed formats are not explored in this repo.
 
 ## Rules
 

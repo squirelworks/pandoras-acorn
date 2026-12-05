@@ -2,7 +2,7 @@
 
 **Status:** hypothetical. No spec or exporter yet.
 **Format:** Closed
-**Where the exporter lives:** outside this repo (closed format)
+**Exporter:** not explored in this repo (closed format)
 
 ## Notes
 Closed; community course creation was retired.

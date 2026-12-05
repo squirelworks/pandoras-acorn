@@ -37,7 +37,7 @@ Open, documented targets can live here:
 - **Our own apps:** the JLPT, HSK and TOPIK study apps.
 - **Generic JSON:** the neutral export itself.
 
-Exporters for closed or proprietary formats are written and kept outside this repo, from their own specs, and consume the same neutral export.
+Exporters for closed or proprietary formats are not explored in this repo.
 
 Each target has a folder under `targets/` recording, in generic terms, what fields and media it needs. These are never copies of anyone's spec.
 

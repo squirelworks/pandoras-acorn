@@ -2,10 +2,10 @@
 
 **Status:** hypothetical. No spec or exporter yet.
 **Format:** Closed
-**Where the exporter lives:** outside this repo (closed format)
+**Exporter:** not explored in this repo (closed format)
 
 ## Notes
-Closed format. Any exporter is built and kept outside this repo; only generic data needs are recorded here.
+Closed format. Exporters for it are not explored in this repo; only generic data needs are recorded here.
 
 ## What this target needs from the neutral export
 To be filled in when the spec is written. Record needs generically (fields, media, review data, pronunciation data), never copies of the app's own spec or content.
