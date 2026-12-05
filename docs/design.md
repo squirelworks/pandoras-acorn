@@ -19,8 +19,8 @@ select > realize (LLM draft + validator + native review) > image > TTS > pron-li
 ## Pilot
 One level and one unit, in Japanese (JLPT data) and Mandarin (HSK data). Korean (TOPIK) follows once its sourcing is resolved.
 
-## Waiting on
-Spec v0.0.1: activity types and slots, items per lesson, milestone structure, media specs, ID rules, review-scheduler input contract and speech-server input contract.
+## Current focus
+Gather and license-check the source data (lexicons, grammar points, example sentences, phonology) for the pilot languages. App-specific formatting is out of scope for now.
 
 ## Level flavors (from Brian, 2026-12-05)
 Each level can have selectable flavor variants, so a learner can replay a unit in a harder version. A flavor keeps the same concept sequence and milestones. It adds realizer rules, harder grammar, extra registers and the awkward edge cases, and it selects harder items. So a flavor is a flavor id plus extra rules and selection over the same curriculum, not a separate course.
