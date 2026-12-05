@@ -16,7 +16,7 @@ A clean-room generator for language course content packs. It works only from ind
 See [docs/clean-room.md](docs/clean-room.md). In short:
 - Only independent, licensed sources go into this repo.
 - Every source and generated asset is logged in [docs/provenance.md](docs/provenance.md).
-- Private derivative fan-work languages (for example Klingon or Baronh) don't belong here.
+- Klingon and Baronh are planned for later. How to support them is still open (see the clean-room rules).
 
 ## Layout
 
