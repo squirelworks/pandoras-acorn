@@ -39,4 +39,17 @@ Open, documented targets can live here:
 
 Exporters for closed or proprietary formats are written and kept outside this repo, from their own specs, and consume the same neutral export.
 
-Each target's requirements are recorded generically in `docs/targets.md` (what fields and media it needs), not as copies of anyone's spec.
+Each target has a folder under `targets/` recording, in generic terms, what fields and media it needs. These are never copies of anyone's spec.
+
+## Neutral data model (draft, v0)
+- **Concept (shared):** stable id, semantic tags, word class, one image ref (no embedded text, consistent style), level band, flavor bindings.
+- **Item (concept x language):** written form, optional romanization (flagged per language), IPA, one native audio ref, optional inflection info and register tag.
+- **Sentence:** text, optional romanization, the concept ids it uses, audio ref, IPA phrase form, difficulty.
+- **Pronunciation list:** written form, IPA, audio ref and difficulty.
+- **Review:** an optional suggested interval per item, as a hint only. The consuming app decides the actual timing.
+- **Media masters:** images as PNG up to 1024x1024. Audio as mono 48 kHz 16-bit PCM WAV, trimmed and normalized to -18 LUFS. Each exporter transcodes for its target.
+
+## Decisions (2026-12-05)
+- Flavors are declared per level by default, with per-unit overrides allowed. Per-activity overrides are rare exceptions.
+- IPA symbols are shared across languages, with a declared phoneme inventory per language in `langs/<code>/phonology/`.
+- There is one shared multilingual concept graph, and per-language packs realize it.

@@ -27,6 +27,8 @@ See [docs/clean-room.md](docs/clean-room.md). In short:
 | `curriculum/` | Concept graph and unit plan, language-neutral |
 | `langs/_template/` | Template for a language pack |
 | `pipeline/` | Generator stages |
+| `targets/` | One folder per export target app, with its needs |
+| `exporters/` | Exporters for open-format targets |
 | `sources/` | Source registry with licences |
 | `tools/` | Helper scripts |
 
