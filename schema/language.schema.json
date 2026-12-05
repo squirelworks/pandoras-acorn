@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/squirelworks/pandoras-acorn/blob/main/schema/language.schema.json",
+  "title": "Course language pack (text, speakers, audio refs)",
+  "description": "One file per target language for a level: the written form of each concept and sentence, the speakers, and references to audio takes. Paths are relative to this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "level", "language", "speakers", "items"],
+  "properties": {
+    "schema": { "const": "acorn-language/1" },
+    "level": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The id of the language-neutral level this file realizes."
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+      "description": "BCP-47 tag of the language being taught, e.g. en-US or ja."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Course or level title in this language."
+    },
+    "speakers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/speaker" }
+    },
+    "items": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/item" },
+      "description": "Map of concept id to its wording and audio in this language."
+    },
+    "sentences": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/sentence" },
+      "description": "Map of sentence id to its wording, the concepts it uses, and audio."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "speaker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "voice": {
+          "type": "string",
+          "description": "Optional TTS voice name used when generating audio from this file."
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "forms": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Optional accepted written variants of text."
+        },
+        "romanization": { "type": "string" },
+        "audio": { "type": "array", "items": { "$ref": "#/$defs/take" } }
+      }
+    },
+    "sentence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "concepts"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "concepts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "romanization": { "type": "string" },
+        "audio": { "type": "array", "items": { "$ref": "#/$defs/take" } }
+      }
+    },
+    "take": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["speaker"],
+      "properties": {
+        "speaker": { "$ref": "#/$defs/id" },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to this take, relative to this file. May be missing until audio is generated."
+        },
+        "pace": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional free-form label for this take's speaking pace (for example a slower reading). There is no fixed set of values."
+        }
+      }
+    }
+  }
+}

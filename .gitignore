@@ -8,3 +8,7 @@ archive/
 # generated media and packs
 media/
 out/
+
+# Generated sample media (rebuild with tools/make_sample_media.py)
+curriculum/sample-words-1/images/
+langs/en-US/audio/

@@ -1,0 +1,33 @@
+# Language-neutral sample level: five everyday things.
+# Images are drawn by tools/make_sample_media.py into images/ (not committed).
+schema: acorn-level/1
+id: sample-words-1
+level: 1
+concepts:
+  - {id: apple, image: images/apple.png}
+  - {id: sun,   image: images/sun.png}
+  - {id: tree,  image: images/tree.png}
+  - {id: house, image: images/house.png}
+  - {id: fish,  image: images/fish.png}
+units:
+  - id: things
+    lessons:
+      - id: first-words
+        activities:
+          - id: meet-the-words
+            type: vocab
+            steps:
+              - id: see
+                present:
+                  concepts: [apple, sun]
+                practice:
+                  concepts: [apple, sun, tree]
+              - id: more
+                practice:
+                  concepts: [house, fish]
+          - id: say-the-words
+            type: speaking
+            steps:
+              - id: speak
+                practice:
+                  concepts: [apple, house, fish]

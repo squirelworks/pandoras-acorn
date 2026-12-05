@@ -1,0 +1,12 @@
+code: en-US
+name: English (US)
+script: Latn
+direction: ltr
+segmentation: spaces
+romanization: false
+tts:
+  backend: espeak-ng
+  voices:
+    - {id: a, voice: en-us+m3}
+    - {id: b, voice: en-us+f3}
+asr: {backend: ""}
