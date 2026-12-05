@@ -21,3 +21,9 @@ One level and one unit, in Japanese (JLPT data) and Mandarin (HSK data). Korean 
 
 ## Waiting on
 Spec v0.0.1: activity types and slots, items per lesson, milestone structure, media specs, ID rules, review-scheduler input contract and speech-server input contract.
+
+## Level flavors (from Brian, 2026-12-05)
+Each level can have selectable flavor variants, so a learner can replay a unit in a harder version. A flavor keeps the same concept sequence and milestones. It adds realizer rules, harder grammar, extra registers and the awkward edge cases, and it selects harder items. So a flavor is a flavor id plus extra rules and selection over the same curriculum, not a separate course.
+
+## Hard languages (from Brian, 2026-12-05)
+For languages like Khmer, we generate the best content we can and point to our other study repos for deeper understanding. Thin TTS and ASR support is an accepted limitation, not a blocker.
