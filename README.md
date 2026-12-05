@@ -2,7 +2,7 @@
 
 A clean-room generator for language course content packs. It works only from independent or openly licensed study sources, such as our JLPT, HSK and TOPIK study data.
 
-**Status:** scaffold. Nothing here generates content yet.
+**Status:** scaffold. The shared course data format is specified under `schema/`, with a small original sample; the generator pipeline is not written yet.
 
 ## Idea
 
@@ -31,6 +31,13 @@ See [docs/clean-room.md](docs/clean-room.md). In short:
 | `exporters/` | Exporters for open-format targets |
 | `sources/` | Source registry with licences |
 | `tools/` | Helper scripts |
+
+## Course data
+
+A course is a language-neutral [level file](schema/README.md) plus one file per
+target language. Validate a course with `python tools/validate_course.py`. The
+sample in [`curriculum/sample-words-1/`](curriculum/sample-words-1/) is five
+original English words; generated pictures and audio are not committed.
 
 ## Licence
 

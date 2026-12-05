@@ -1,7 +1,7 @@
 # Generator design (draft)
 
 ## Schema (core)
-Course > Level > Unit > Lesson > Activity, plus a milestone conversation per unit. Activities are typed templates (vocab, grammar, listening, reading, writing, speaking, pronunciation). Their slots reference items by ID, and items are language-neutral concepts.
+The authored file format is in [`schema/`](../schema/README.md) (`acorn-level/1` and `acorn-language/1`). Course > Level > Unit > Lesson > Activity, plus a milestone conversation per unit. Activities are typed templates (vocab, grammar, listening, reading, writing, speaking, pronunciation). Their slots reference items by ID, and items are language-neutral concepts.
 
 ## Curriculum
 Defined once over concepts: the concept sequence, the grammar points per unit, recycling counts and the spaced-review schedule. Image prompts attach to concepts.

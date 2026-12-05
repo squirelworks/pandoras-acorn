@@ -1,0 +1,36 @@
+# English wording for the sample-words-1 level.
+# Audio is synthesized by tools/make_sample_media.py into audio/ (not committed).
+schema: acorn-language/1
+level: sample-words-1
+language: en-US
+title: Everyday things
+speakers:
+  - {id: a, name: A, voice: en-us+m3}
+  - {id: b, name: B, voice: en-us+f3}
+items:
+  apple:
+    text: an apple
+    audio:
+      - {speaker: a, file: audio/apple-a.wav}
+      - {speaker: b, file: audio/apple-b.wav}
+  sun:
+    text: the sun
+    audio:
+      - {speaker: a, file: audio/sun-a.wav}
+      - {speaker: b, file: audio/sun-b.wav}
+  tree:
+    text: a tree
+    audio:
+      - {speaker: a, file: audio/tree-a.wav}
+      - {speaker: b, file: audio/tree-b.wav}
+  house:
+    text: a house
+    audio:
+      - {speaker: a, file: audio/house-a.wav}
+      - {speaker: b, file: audio/house-b.wav}
+  fish:
+    text: a fish
+    forms: [a fish, fish]
+    audio:
+      - {speaker: a, file: audio/fish-a.wav}
+      - {speaker: b, file: audio/fish-b.wav}
