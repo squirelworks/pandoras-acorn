@@ -27,3 +27,16 @@ Each level can have selectable flavor variants, so a learner can replay a unit i
 
 ## Hard languages (from Brian, 2026-12-05)
 For languages like Khmer, we generate the best content we can and point to our other study repos for deeper understanding. Thin TTS and ASR support is an accepted limitation, not a blocker.
+
+## Export targets
+The core data and schema stay app-neutral. Each target app gets its own exporter that reads the neutral JSON and media manifest, so supporting a new app means adding an exporter, not changing the data. The neutral schema has to carry everything the targets need: fields, media refs, review metadata and pronunciation lists.
+
+Open, documented targets can live here:
+- **Anki:** `.apkg` decks with note types and templates, audio and images, and tags by level, unit and flavor.
+- **Plain TSV/CSV:** for flashcard apps that import it (Quizlet, Mnemosyne and similar).
+- **Our own apps:** the JLPT, HSK and TOPIK study apps.
+- **Generic JSON:** the neutral export itself.
+
+Exporters for closed or proprietary formats are written and kept outside this repo, from their own specs, and consume the same neutral export.
+
+Each target's requirements are recorded generically in `docs/targets.md` (what fields and media it needs), not as copies of anyone's spec.
