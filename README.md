@@ -1,0 +1,35 @@
+# pandora's acorn
+
+A clean-room generator for language course content packs. It works only from independent or openly licensed study sources, such as our JLPT, HSK and TOPIK study data.
+
+**Status:** scaffold. Nothing here generates content yet.
+
+## Idea
+
+- **One shared course layout** (`schema/`, `curriculum/`). It has levels, units, lessons and activities, all built over language-neutral *concepts*, so one curriculum and one image set serve every language.
+- **One folder per language** (`langs/<code>/`). Each holds config, a lexicon, grammar templates, phonology and its sources. Adding a language should be a data job, not new code.
+- **A step-by-step pipeline** (`pipeline/`). The steps are select, realize, image, TTS, pronunciation list, QA and export. Each step is cached, and native-speaker review is a required gate.
+- **Output.** Neutral JSON plus a media manifest. A separate packer, outside this repo, turns that into a target app format.
+
+## Rules
+
+See [docs/clean-room.md](docs/clean-room.md). In short:
+- Only independent, licensed sources go into this repo.
+- Every source and generated asset is logged in [docs/provenance.md](docs/provenance.md).
+- Private derivative fan-work languages (for example Klingon or Baronh) don't belong here.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `docs/` | Design, clean-room rules, provenance log |
+| `schema/` | Course and activity schema (waits for spec v0.0.1) |
+| `curriculum/` | Concept graph and unit plan, language-neutral |
+| `langs/_template/` | Template for a language pack |
+| `pipeline/` | Generator stages |
+| `sources/` | Source registry with licences |
+| `tools/` | Helper scripts |
+
+## Licence
+
+Not decided yet. Pack licences follow the licences of their sources, and those are decided per language. Until then, nothing here is offered under a licence.

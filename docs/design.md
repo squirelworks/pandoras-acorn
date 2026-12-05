@@ -1,0 +1,23 @@
+# Generator design (draft)
+
+## Schema (core)
+Course > Level > Unit > Lesson > Activity, plus a milestone conversation per unit. Activities are typed templates (vocab, grammar, listening, reading, writing, speaking, pronunciation). Their slots reference items by ID, and items are language-neutral concepts.
+
+## Curriculum
+Defined once over concepts: the concept sequence, the grammar points per unit, recycling counts and the spaced-review schedule. Image prompts attach to concepts.
+
+## Language pack (`langs/<code>/`)
+- `lang.yaml`: BCP-47 code, script, direction, segmentation, romanization, plural and number rules, register axes, TTS and ASR backends and voices
+- `lexicon/`: concept-to-lemma mapping, with level and frequency tags, inflections, and source and licence per row
+- `grammar/`: data templates that realize concept frames, with agreement features, plus hand-written sentence lists as an escape hatch
+- `phonology/`: G2P or IPA source and the phoneme inventory
+- `sources.yaml`: every input with its licence. The build refuses rows without one.
+
+## Pipeline
+select > realize (LLM draft + validator + native review) > image > TTS > pron-list > QA > export (neutral JSON + media manifest)
+
+## Pilot
+One level and one unit, in Japanese (JLPT data) and Mandarin (HSK data). Korean (TOPIK) follows once its sourcing is resolved.
+
+## Waiting on
+Spec v0.0.1: activity types and slots, items per lesson, milestone structure, media specs, ID rules, review-scheduler input contract and speech-server input contract.

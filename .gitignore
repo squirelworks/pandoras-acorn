@@ -1,0 +1,10 @@
+dist/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+archive/
+
+# generated media and packs
+media/
+out/

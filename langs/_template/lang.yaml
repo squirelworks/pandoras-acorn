@@ -1,0 +1,8 @@
+code: xx            # BCP-47
+name: ""
+script: ""          # e.g. Latn, Jpan, Hans, Khmr
+direction: ltr
+segmentation: spaces  # spaces | none | dictionary
+romanization: false
+tts: {backend: "", voices: []}
+asr: {backend: ""}
