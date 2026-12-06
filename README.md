@@ -41,4 +41,10 @@ original English words; generated pictures and audio are not committed.
 
 ## Licence
 
-Not decided yet. Pack licences follow the licences of their sources, and those are decided per language. Until then, nothing here is offered under a licence.
+Copyright (c) 2026 Brian Hack.
+
+- **App code, tools and schemas** (`tools/`, `schema/`, `pipeline/`, `exporters/`, and similar) are dual-licensed under the MIT License **or** Apache License 2.0, at your option. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+- **Our original course content** (`curriculum/`, `langs/`, and similar authored data) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [LICENSE-CONTENT](LICENSE-CONTENT).
+- **Third-party material** under `sources/` keeps its own licences. See [sources/README.md](sources/README.md) and any per-source notes beside that material.
+
+**Content rule.** Lewis & Short, LSJ, Allen & Greenough and Smyth (including the Perseus digitizations) are for fact-checking only. No text is copied from them into this repository or into generated content. Write everything in our own words.
