@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import List
 
+from . import bcp47
 from .emit import ROOT, SCHEMA_DIR, is_bcp47_key, NOTICE_KINDS, sha256_file
 from .translit import run_tests as run_translit_tests
 
@@ -45,6 +46,14 @@ def _check_schema(data: dict, schema_name: str, where: str, report: Report) -> N
         loc = "/".join(str(p) for p in err.absolute_path) or "$"
         report.err(f"{where}: {loc}: {err.message}")
 
+
+
+def _check_tag(tag, where: str, report: Report) -> None:
+    """A language tag must be a valid-structure RFC 5646 tag (when present)."""
+    if tag in (None, ""):
+        return
+    for p in bcp47.problems(str(tag)):
+        report.err(f"{where}: {p}")
 
 
 def _check_localized(value, where: str, report: Report) -> None:
@@ -174,7 +183,9 @@ def validate_bundle(path: str | Path) -> Report:
         if "id_aliases" not in manifest:
             report.warn("manifest.json: id_aliases is missing (should be present, even if empty)")
         check_presentation(manifest, root, report)
+        _check_tag(manifest.get("bcp47"), "manifest.json: bcp47", report)
     if course:
+        _check_tag((course.get("course") or {}).get("bcp47"), "content/course.json: course.bcp47", report)
         _check_schema(course, "acorn-export-1.schema.json", "content/course.json", report)
         if course.get("schema") != "acorn-export/1":
             report.err("content/course.json: schema must be acorn-export/1")

@@ -43,8 +43,9 @@ def _nfc(text: str) -> str:
 
 
 
-# BCP 47 UI-locale keys (same shape as acorn-language/1 `language`).
-BCP47_KEY = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
+# BCP 47 tags (RFC 5646 grammar; see bcp47.py), used for UI-locale keys and course tags.
+from . import bcp47 as _bcp47
+BCP47_KEY = re.compile(_bcp47.PATTERN)
 
 NOTICE_KINDS = ("legal", "disclaimer", "attribution", "other")
 _SUMMARY_NAMES = ("CONTENT-NOTE.txt", "LICENSE-CONTENT.txt", "CONTENT-LICENCE.txt")
@@ -52,7 +53,7 @@ _ATTRIBUTION_NAMES = ("AUDIO-PROVENANCE.txt", "ATTRIBUTION.txt")
 
 
 def is_bcp47_key(tag: str) -> bool:
-    return bool(tag and BCP47_KEY.match(tag))
+    return bool(tag) and _bcp47.is_valid(tag)
 
 
 def _as_localized(value, default_tag: str = "en") -> Optional[dict]:

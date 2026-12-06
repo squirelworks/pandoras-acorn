@@ -97,6 +97,16 @@ rename the subset. `licence_name` avoids clashes when two fonts ship an
 `OFL.txt`. The validator checks that a font naming `scripts` covers every
 character of those scripts' text (doc 29b ML-FN-5a; needs fontTools).
 
+## Language tags
+
+`language`, `bcp47` and locale keys are checked as RFC 5646 tags: the full
+section 2.1 grammar (extlang, script, region, variants, singleton extensions,
+private use such as `la-x-classic` or `qaa-x-baronh`, and the irregular
+grandfathered tags), plus the no-duplicate-variant and no-repeated-singleton
+rules. Each private-use subtag is 1-8 letters or digits, so `la-x-classical`
+(9) is refused. The IANA registry is not consulted. `bcp47.py` holds the
+pattern, and the schemas carry the same pattern (a test keeps them equal).
+
 ## Answer folding
 
 `runtime_profile.json` `fold.profiles` is an ordered map of profile name to a

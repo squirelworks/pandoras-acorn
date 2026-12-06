@@ -176,7 +176,9 @@ def check_media(base: Path, rel: str, where: str, report: Report, required: bool
 
 
 
-_BCP47_KEY = __import__("re").compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
+sys.path.insert(0, str(ROOT / "exporters"))
+from acornbundle import bcp47 as _bcp47  # noqa: E402  (RFC 5646 tag check shared with the bundle validator)
+
 _NOTICE_KINDS = ("legal", "disclaimer", "attribution", "other")
 
 
@@ -188,7 +190,7 @@ def _check_localized(value, where: str, report: Report) -> None:
         report.err(f"{where}: needs at least one locale")
         return
     for key, text in value.items():
-        if not _BCP47_KEY.match(str(key) or ""):
+        if not _bcp47.is_valid(str(key) or ""):
             report.err(f"{where}: {key!r} is not a BCP 47 locale key")
         if not isinstance(text, str) or not text.strip():
             report.err(f"{where}: locale {key!r} needs non-empty text")
@@ -231,6 +233,8 @@ def check_language(data: dict, path: Path, level: dict, report: Report, require_
         report.err(f"{where}: schema must be acorn-language/1")
     if data.get("level") != level["id"]:
         report.err(f"{where}: level {data.get('level')!r} does not match level file id {level['id']!r}")
+    for problem in _bcp47.problems(str(data.get("language") or "")):
+        report.err(f"{where}: language: {problem}")
 
     speakers = [s.get("id") for s in data.get("speakers") or [] if isinstance(s, dict)]
     if d := _dupes([s for s in speakers if s]):
@@ -392,6 +396,15 @@ def selftest() -> int:
             print("selftest: expected level id mismatch")
             _print(report)
             failures += 1
+
+        for tag, should_pass in (("la-x-classic", True), ("qaa-x-baronh", True), ("la-x-classical", False), ("de-1901-1901", False)):
+            lang_case = copy.deepcopy(good_lang)
+            lang_case["language"] = tag
+            report = validate(write(d, "level.json", good_level), [write(d, "tag.json", lang_case)])
+            if report.ok != should_pass:
+                print(f"selftest: language tag {tag!r} should {'pass' if should_pass else 'fail'}")
+                _print(report)
+                failures += 1
 
     if failures:
         print(f"selftest FAILED ({failures})")
