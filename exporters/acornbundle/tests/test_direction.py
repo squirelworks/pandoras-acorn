@@ -64,3 +64,23 @@ class DirectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RubyTests(unittest.TestCase):
+    def _export(self, aligned):
+        ex = _export(["漢字"], script="hani", extra_texts={"漢字": {"pinyin": "hanzi"}})
+        ex["scripts"] = [{"id": "hani", "ruby": {"type": "chinese_ideographs", "aligned_script": aligned}}, {"id": "pinyin"}]
+        return ex
+
+    def test_ruby_reaches_the_runtime_profile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = write_bundle(self._export("pinyin"), Path(tmp) / "r.acornbundle")
+            report = validate_bundle(out)
+            self.assertTrue(report.ok, report.errors)
+            prof = json.loads((out / "runtime_profile.json").read_text(encoding="utf-8"))
+            self.assertEqual(prof["scripts"]["hani"]["ruby"], {"type": "chinese_ideographs", "aligned_script": "pinyin"})
+
+    def test_ruby_aligned_to_an_unknown_script_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = write_bundle(self._export("nope"), Path(tmp) / "r.acornbundle")
+            self.assertTrue(any("ruby.aligned_script" in e for e in validate_bundle(out).errors))

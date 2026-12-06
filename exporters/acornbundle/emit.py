@@ -300,6 +300,8 @@ def _script_entry(s, speech_script: str, lang_direction: Optional[str]) -> dict:
     direction = (s.get("direction") if isinstance(s, dict) else None) or (lang_direction if sid == speech_script else None)
     if direction:
         out["direction"] = direction
+    if isinstance(s, dict) and isinstance(s.get("ruby"), dict):
+        out["ruby"] = dict(s["ruby"])
     return out
 
 
@@ -310,6 +312,8 @@ def apply_directions(export: dict, profile: dict) -> None:
     for s in export.get("scripts") or []:
         if isinstance(s, dict) and s.get("id") and s.get("direction"):
             scripts.setdefault(str(s["id"]), {})["direction"] = s["direction"]
+        if isinstance(s, dict) and s.get("id") and isinstance(s.get("ruby"), dict):
+            scripts.setdefault(str(s["id"]), {})["ruby"] = dict(s["ruby"])
     if scripts:
         profile["scripts"] = scripts
     if speech and scripts.get(speech, {}).get("direction") and "direction" not in profile:

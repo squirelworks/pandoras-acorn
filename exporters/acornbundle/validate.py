@@ -227,6 +227,7 @@ def validate_bundle(path: str | Path) -> Report:
         check_fold(profile, report)
         if course:
             check_directions(profile, course, report)
+            check_ruby(profile, course, report)
             check_font_coverage(profile, course, root, report)
         check_font_names(profile, root, report)
     return report
@@ -354,6 +355,19 @@ def _strong_direction(text: str) -> str:
     if rtl == ltr == 0:
         return ""
     return "rtl" if rtl > ltr else "ltr"
+
+
+def check_ruby(profile: dict, course: dict, report: Report) -> None:
+    """A script's ruby names another script of the course as its reading."""
+    ids = {s.get("id") for s in (course.get("scripts") or []) if isinstance(s, dict)}
+    for sid, row in (profile.get("scripts") or {}).items():
+        ruby = row.get("ruby") if isinstance(row, dict) else None
+        if not isinstance(ruby, dict):
+            continue
+        if ids and ruby.get("aligned_script") not in ids:
+            report.err(f"runtime_profile: scripts.{sid}.ruby.aligned_script {ruby.get('aligned_script')!r} is not a script of the course")
+        elif ruby.get("aligned_script") == sid:
+            report.err(f"runtime_profile: scripts.{sid}.ruby is aligned to itself")
 
 
 def check_directions(profile: dict, course: dict, report: Report) -> None:

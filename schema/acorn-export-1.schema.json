@@ -69,6 +69,27 @@
               "rtl"
             ],
             "description": "Writing direction of this script, as authored (doc 29b ML-BD-1)."
+          },
+          "ruby": {
+            "type": "object",
+            "description": "Reading annotation (ruby, e.g. pinyin or furigana) for this script: another course script supplies the reading.",
+            "required": [
+              "aligned_script"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "chinese_ideographs",
+                  "specified_in_act_text"
+                ],
+                "description": "Which characters carry an annotation."
+              },
+              "aligned_script": {
+                "type": "string",
+                "description": "Course script id whose text is the reading."
+              }
+            },
+            "additionalProperties": true
           }
         },
         "additionalProperties": true
