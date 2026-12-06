@@ -212,7 +212,46 @@ def validate_bundle(path: str | Path) -> Report:
         if profile.get("normalization", {}).get("store") not in (None, "NFC"):
             report.warn("runtime_profile: authored text is expected to be stored as NFC")
         check_keyboard(profile, root, report, (manifest or {}).get("schema_versions") or {})
+        if course:
+            check_directions(profile, course, report)
     return report
+
+
+def _strong_direction(text: str) -> str:
+    """'rtl' or 'ltr' by the majority of strong bidi classes (lint only)."""
+    import unicodedata
+    rtl = sum(1 for ch in text if unicodedata.bidirectional(ch) in ("R", "AL"))
+    ltr = sum(1 for ch in text if unicodedata.bidirectional(ch) == "L")
+    if rtl == ltr == 0:
+        return ""
+    return "rtl" if rtl > ltr else "ltr"
+
+
+def check_directions(profile: dict, course: dict, report: Report) -> None:
+    """Direction is authored (doc 29b ML-BD-1); warn when the text disagrees."""
+    speech = (course.get("course") or {}).get("speech_script")
+    declared = {}
+    for sid, row in (profile.get("scripts") or {}).items():
+        if isinstance(row, dict) and row.get("direction"):
+            declared[sid] = row["direction"]
+    if speech and profile.get("direction"):
+        if declared.get(speech, profile["direction"]) != profile["direction"]:
+            report.err("runtime_profile: direction disagrees with scripts[speech_script].direction")
+        declared.setdefault(speech, profile["direction"])
+    texts = {}
+    for unit in course.get("units") or []:
+        for les in unit.get("lessons") or []:
+            for acti in les.get("activities") or []:
+                for st in acti.get("steps") or []:
+                    for act in st.get("acts") or []:
+                        for sid, tx in (act.get("texts") or {}).items():
+                            texts.setdefault(sid, []).append(str(tx))
+    for sid, rows in texts.items():
+        seen = _strong_direction(" ".join(rows))
+        want = declared.get(sid, "ltr")
+        if seen and seen != want:
+            report.warn(f"runtime_profile: script {sid!r} text reads {seen} but its direction is "
+                        f"{'not declared (ltr)' if sid not in declared else want}")
 
 
 def check_keyboard(profile: dict, root: Path, report: Report, schema_versions: dict) -> None:

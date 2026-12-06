@@ -166,6 +166,7 @@ def compile_export(level: dict, language: dict, *, texts_key: str = "text") -> d
     course_id = f"{level_id}-{bcp47}" if bcp47 else level_id
     speech_script = language.get("speechScript") or "default"
     scripts = language.get("scripts") or [{"id": speech_script}]
+    lang_direction = language.get("direction")
 
     def entry_text(entry: dict) -> str:
         return _nfc(str(entry.get(texts_key) or entry.get("text") or ""))
@@ -277,7 +278,7 @@ def compile_export(level: dict, language: dict, *, texts_key: str = "text") -> d
             "speech_script": speech_script,
             "review_status": language.get("reviewStatus") or language.get("review_status") or "",
         },
-        "scripts": [{"id": (s.get("id") if isinstance(s, dict) else s)} for s in scripts],
+        "scripts": [_script_entry(s, speech_script, lang_direction) for s in scripts],
         "units": units,
         "inventory": inventory,
         "speakers": language.get("speakers") or [],
@@ -288,6 +289,29 @@ def compile_export(level: dict, language: dict, *, texts_key: str = "text") -> d
     return export
 
 
+
+
+def _script_entry(s, speech_script: str, lang_direction: Optional[str]) -> dict:
+    """{"id"} plus an authored direction (script's own, else the language's for the speech script)."""
+    sid = s.get("id") if isinstance(s, dict) else s
+    out = {"id": sid}
+    direction = (s.get("direction") if isinstance(s, dict) else None) or (lang_direction if sid == speech_script else None)
+    if direction:
+        out["direction"] = direction
+    return out
+
+
+def apply_directions(export: dict, profile: dict) -> None:
+    """Copy authored script directions from the export into the runtime profile."""
+    speech = (export.get("course") or {}).get("speech_script")
+    scripts = profile.get("scripts") if isinstance(profile.get("scripts"), dict) else {}
+    for s in export.get("scripts") or []:
+        if isinstance(s, dict) and s.get("id") and s.get("direction"):
+            scripts.setdefault(str(s["id"]), {})["direction"] = s["direction"]
+    if scripts:
+        profile["scripts"] = scripts
+    if speech and scripts.get(speech, {}).get("direction") and "direction" not in profile:
+        profile["direction"] = scripts[speech]["direction"]
 
 
 def default_extras() -> dict:
@@ -518,6 +542,7 @@ def write_bundle(
         (out / rel).write_text(json.dumps(table, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         refs.append((entry.get("script"), rel))
     profile["keyboard"] = build_keyboard(export, profile.get("keyboard"), refs)
+    apply_directions(export, profile)
 
     (out / "content" / "course.json").write_text(
         json.dumps(export, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

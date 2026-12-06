@@ -84,6 +84,16 @@ See also `targets/acorn-app/README.md`.
   extras arrays stay empty until we have notes to put in them.
 - Locale-pack roots are not emitted. Keyboard data is: see below.
 
+## Writing direction
+
+Direction is authored, never guessed (doc 29b ML-BD-1). A language file may
+set `direction: rtl` for its speech script; multi-script courses set
+`direction` on each `scripts[]` entry. `acorn-export/1` carries it on
+`scripts[]`, and `runtime_profile.json` gets `scripts.<id>.direction` plus a
+top-level `direction` for the speech script (absent means ltr). The
+validator warns when a script's text reads the other way (by Unicode bidi
+classes) so a missing declaration is caught; it never fills one in.
+
 ## Keyboards and transliteration input
 
 `runtime_profile.json` carries `keyboard.profiles[]`, one input profile per

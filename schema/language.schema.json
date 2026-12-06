@@ -41,6 +41,13 @@
       "minLength": 1,
       "description": "The course or language name in the language being taught."
     },
+    "direction": {
+      "enum": [
+        "ltr",
+        "rtl"
+      ],
+      "description": "Writing direction of the course text (default ltr). Authored, never guessed; the bundle validator warns when the text disagrees."
+    },
     "display_names": {
       "$ref": "#/$defs/localized_text",
       "description": "Display name keyed by BCP 47 UI locale."

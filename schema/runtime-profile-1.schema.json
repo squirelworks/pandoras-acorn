@@ -49,6 +49,29 @@
     },
     "vectors": {
       "type": "object"
+    },
+    "direction": {
+      "enum": [
+        "ltr",
+        "rtl"
+      ],
+      "description": "Direction of the speech script; ltr when absent."
+    },
+    "scripts": {
+      "type": "object",
+      "description": "Per course script: authored direction. Text spans carry lang and dir; the app never reorders text itself.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
     }
   },
   "additionalProperties": true,

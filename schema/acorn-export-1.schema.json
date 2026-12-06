@@ -4,28 +4,82 @@
   "title": "acorn-export/1",
   "description": "Resolved, app-neutral course export. One document per variant course.",
   "type": "object",
-  "required": ["schema", "course", "units"],
+  "required": [
+    "schema",
+    "course",
+    "units"
+  ],
   "properties": {
-    "schema": { "const": "acorn-export/1" },
+    "schema": {
+      "const": "acorn-export/1"
+    },
     "course": {
       "type": "object",
-      "required": ["id", "bcp47", "level"],
+      "required": [
+        "id",
+        "bcp47",
+        "level"
+      ],
       "properties": {
-        "id": { "type": "string" },
-        "lang_key": { "type": "string" },
-        "bcp47": { "type": "string" },
-        "variant_id": { "type": "string" },
-        "title": { "type": "string" },
-        "level": { "type": "integer", "minimum": 1 },
-        "level_id": { "type": "string" },
-        "speech_script": { "type": "string" },
-        "review_status": { "type": "string" }
+        "id": {
+          "type": "string"
+        },
+        "lang_key": {
+          "type": "string"
+        },
+        "bcp47": {
+          "type": "string"
+        },
+        "variant_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "level_id": {
+          "type": "string"
+        },
+        "speech_script": {
+          "type": "string"
+        },
+        "review_status": {
+          "type": "string"
+        }
       },
       "additionalProperties": true
     },
-    "scripts": { "type": "array" },
-    "units": { "type": "array" },
-    "inventory": { "type": "object" }
+    "scripts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "ltr",
+              "rtl"
+            ],
+            "description": "Writing direction of this script, as authored (doc 29b ML-BD-1)."
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "units": {
+      "type": "array"
+    },
+    "inventory": {
+      "type": "object"
+    }
   },
   "additionalProperties": true
 }
