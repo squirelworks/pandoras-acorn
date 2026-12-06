@@ -380,7 +380,30 @@ def _convert_audio(src: Path) -> Tuple[bytes, str]:
     return src.read_bytes(), src.suffix.lower().lstrip(".") or "bin"
 
 
-def _convert_font(src: Path) -> Tuple[bytes, str]:
+def subset_font(src: Path, text: str) -> bytes:
+    """WOFF2 subset of `src` keeping only the glyphs for `text` (all layout
+    features kept, so shaping and `locl` glyph forms still work)."""
+    from fontTools import subset  # type: ignore
+    opts = subset.Options()
+    opts.flavor = "woff2"
+    opts.layout_features = ["*"]
+    opts.name_IDs = ["*"]
+    opts.name_languages = ["*"]
+    opts.notdef_outline = True
+    opts.glyph_names = False
+    font = subset.load_font(str(src), opts)
+    sub = subset.Subsetter(opts)
+    sub.populate(text=text)
+    sub.subset(font)
+    import io
+    buf = io.BytesIO()
+    subset.save_font(font, buf, opts)
+    return buf.getvalue()
+
+
+def _convert_font(src: Path, subset_text: Optional[str] = None) -> Tuple[bytes, str]:
+    if subset_text:
+        return subset_font(src, subset_text), "woff2"
     if src.suffix.lower() == ".woff2":
         return src.read_bytes(), "woff2"
     try:
@@ -414,6 +437,11 @@ def write_bundle(
     media_bytes maps an arbitrary key to (bytes, ext) already prepared by the caller.
     After writing, act audio/image refs that were rewritten become
     ``media/<sha256>.<ext>``.
+
+    fonts entries are ``{"path", "family", "licence_path"|"licence_bytes",
+    "licence_name"?, "lang"?, "scripts"?, "subset_text"?}``; with
+    ``subset_text`` the font is cut down to those characters (WOFF2), as
+    large scripts need (doc 29b ML-FN-3).
 
     translit_tables is a list of ``{"script": <course script id or None>,
     "table": <acorn-translit/1>}``; each table is written to
@@ -510,7 +538,8 @@ def write_bundle(
         src = Path(font["path"])
         if not src.is_file():
             continue
-        data, ext = _convert_font(src)
+        subset_text = font.get("subset_text")
+        data, ext = _convert_font(src, subset_text)
         digest = sha256_bytes(data)
         name = f"{digest}.{ext}"
         (out / "fonts" / name).write_bytes(data)
@@ -519,13 +548,22 @@ def write_bundle(
             lic_name = font.get("licence_name") or "FONT-LICENCE.txt"
             (out / "licences" / lic_name).write_bytes(font["licence_bytes"])
         elif font.get("licence_path") and Path(font["licence_path"]).is_file():
-            lic_name = Path(font["licence_path"]).name
+            lic_name = font.get("licence_name") or Path(font["licence_path"]).name
             shutil.copy2(font["licence_path"], out / "licences" / lic_name)
-        font_entries.append({
+        entry = {
             "file": f"fonts/{name}",
             "family": font.get("family") or src.stem,
             "licence": (f"licences/{lic_name}" if lic_name else None),
-        })
+        }
+        # Optional: BCP 47 tag selecting glyph forms (Han shapes, Cyrillic locl),
+        # the course scripts this font serves, and whether it is a subset.
+        if font.get("lang"):
+            entry["lang"] = font["lang"]
+        if font.get("scripts"):
+            entry["scripts"] = list(font["scripts"])
+        if subset_text:
+            entry["subset"] = True
+        font_entries.append(entry)
     if font_entries:
         profile.setdefault("font_chain", [])
         # keep authored chain and append bundle-relative files

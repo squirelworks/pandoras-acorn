@@ -28,7 +28,43 @@
       "type": "object"
     },
     "font_chain": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "family"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "licence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lang": {
+            "type": "string",
+            "description": "BCP 47 tag that selects glyph forms (Han shapes, locl)."
+          },
+          "scripts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Course scripts this font serves; the validator checks coverage."
+          },
+          "subset": {
+            "type": "boolean",
+            "description": "The file holds only the glyphs the course needs."
+          }
+        },
+        "additionalProperties": true
+      }
     },
     "g2p": {},
     "keyboard": {

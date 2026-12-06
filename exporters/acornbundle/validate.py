@@ -214,6 +214,7 @@ def validate_bundle(path: str | Path) -> Report:
         check_keyboard(profile, root, report, (manifest or {}).get("schema_versions") or {})
         if course:
             check_directions(profile, course, report)
+            check_font_coverage(profile, course, root, report)
     return report
 
 
@@ -289,3 +290,50 @@ def check_keyboard(profile: dict, root: Path, report: Report, schema_versions: d
         inv = t.get("inverse") if isinstance(t, dict) else None
         if inv and inv not in known:
             report.warn(f"{rel}: inverse table {inv!r} is not in this bundle")
+
+
+def _script_texts(course: dict) -> dict:
+    out: dict = {}
+    for unit in course.get("units") or []:
+        for les in unit.get("lessons") or []:
+            for acti in les.get("activities") or []:
+                for st in acti.get("steps") or []:
+                    for act in st.get("acts") or []:
+                        for sid, tx in (act.get("texts") or {}).items():
+                            out.setdefault(sid, set()).update(str(tx))
+    return out
+
+
+def check_font_coverage(profile: dict, course: dict, root: Path, report: Report) -> None:
+    """Fonts that name the scripts they serve must, together, cover each
+    script's text (doc 29b ML-FN-5a): no tofu for course characters."""
+    chain = [f for f in profile.get("font_chain") or [] if isinstance(f, dict) and f.get("scripts") and f.get("file")]
+    if not chain:
+        return
+    try:
+        from fontTools.ttLib import TTFont  # type: ignore
+    except ImportError:
+        report.warn("font coverage not checked: fontTools is not installed")
+        return
+    texts = _script_texts(course)
+    import unicodedata
+    covered: dict = {}
+    families: dict = {}
+    for f in chain:
+        path = root / f["file"]
+        if not path.is_file():
+            continue
+        try:
+            cmap = TTFont(str(path)).getBestCmap() or {}
+        except Exception as exc:  # pragma: no cover
+            report.err(f"{f['file']}: cannot read font: {exc}")
+            continue
+        for sid in f["scripts"]:
+            covered.setdefault(sid, set()).update(cmap)
+            families.setdefault(sid, []).append(str(f.get("family")))
+    for sid, cps in covered.items():
+        missing = sorted(ch for ch in texts.get(sid, set())
+                         if not ch.isspace() and unicodedata.category(ch) != "Cc" and ord(ch) not in cps)
+        if missing:
+            report.err(f"fonts for script {sid!r} ({', '.join(families[sid])}) miss {len(missing)} "
+                       f"character(s): {''.join(missing[:20])}")

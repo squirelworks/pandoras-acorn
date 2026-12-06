@@ -84,6 +84,19 @@ See also `targets/acorn-app/README.md`.
   extras arrays stay empty until we have notes to put in them.
 - Locale-pack roots are not emitted. Keyboard data is: see below.
 
+## Fonts: subsets, glyph forms and coverage
+
+`write_bundle(fonts=[...])` entries may add `lang` (a BCP 47 tag that selects
+glyph forms, e.g. Japanese vs Simplified vs Traditional Han shapes),
+`scripts` (the course scripts the font serves) and `subset_text`. With
+`subset_text` the font is cut to those characters as WOFF2, keeping every
+layout feature, as CJK and other large scripts need (doc 29b ML-FN-3); the
+caller adds its own safety margin and learner-input range. Subsetting makes a
+Modified Version under the OFL, so prefer fonts with no Reserved Font Name or
+rename the subset. `licence_name` avoids clashes when two fonts ship an
+`OFL.txt`. The validator checks that a font naming `scripts` covers every
+character of those scripts' text (doc 29b ML-FN-5a; needs fontTools).
+
 ## Writing direction
 
 Direction is authored, never guessed (doc 29b ML-BD-1). A language file may
