@@ -12,6 +12,13 @@ JSON Schema:
 
 - [`level.schema.json`](level.schema.json) — `schema: acorn-level/1`
 - [`language.schema.json`](language.schema.json) — `schema: acorn-language/1`
+- [`acorn-export-1.schema.json`](acorn-export-1.schema.json) — `schema: acorn-export/1` (resolved acts)
+- [`acorn-app-extras-1.schema.json`](acorn-app-extras-1.schema.json) — `schema: acorn-app-extras/1`
+- [`runtime-profile-1.schema.json`](runtime-profile-1.schema.json) — `schema: runtime-profile/1`
+- [`acornbundle-manifest-1.schema.json`](acornbundle-manifest-1.schema.json) — `schema: acornbundle-manifest/1`
+
+The last four describe the app-neutral `.acornbundle` written by
+[`exporters/acornbundle/`](../exporters/acornbundle/).
 
 Validate with:
 

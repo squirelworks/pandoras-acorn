@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://squirelworks.example/schema/acorn-app-extras-1",
+  "title": "acorn-app-extras/1",
+  "description": "Optional sibling of acorn-export/1: grammar notes, readings, culture, contrasts, drills.",
+  "type": "object",
+  "required": ["schema"],
+  "properties": {
+    "schema": { "const": "acorn-app-extras/1" },
+    "grammar_notes": { "type": "array" },
+    "readings": { "type": "array" },
+    "culture_notes": { "type": "array" },
+    "contrast_sets": { "type": "array" },
+    "drill_specs": { "type": "array" },
+    "scansion": { "type": "array" }
+  },
+  "additionalProperties": true
+}

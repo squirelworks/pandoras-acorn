@@ -39,6 +39,11 @@ target language. Validate a course with `python tools/validate_course.py`. The
 sample in [`curriculum/sample-words-1/`](curriculum/sample-words-1/) is five
 original English words; generated pictures and audio are not committed.
 
+An app-neutral [`.acornbundle`](exporters/acornbundle/) directory can be built
+from a level file plus a language file with `python tools/emit_acornbundle.py`.
+See [`targets/acorn-app/`](targets/acorn-app/) and the bundle schemas under
+[`schema/`](schema/).
+
 ## Licence
 
 Copyright (c) 2026 Brian Hack.

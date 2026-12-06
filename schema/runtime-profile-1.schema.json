@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://squirelworks.example/schema/runtime-profile-1",
+  "title": "runtime-profile/1",
+  "description": "Declarative per-language runtime data for a language-neutral app core.",
+  "type": "object",
+  "required": ["schema", "bcp47"],
+  "properties": {
+    "schema": { "const": "runtime-profile/1" },
+    "lang_key": { "type": "string" },
+    "bcp47": { "type": "string" },
+    "normalization": { "type": "object" },
+    "fold": { "type": "object" },
+    "tokenizer": { "type": "object" },
+    "font_chain": { "type": "array" },
+    "g2p": {},
+    "keyboard": { "type": "object" },
+    "vectors": { "type": "object" }
+  },
+  "additionalProperties": true
+}

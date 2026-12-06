@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://squirelworks.example/schema/acornbundle-manifest-1",
+  "title": "acornbundle-manifest/1",
+  "type": "object",
+  "required": ["schema", "id", "family", "variant", "content_version", "schema_versions", "hashes"],
+  "properties": {
+    "schema": { "const": "acornbundle-manifest/1" },
+    "id": { "type": "string" },
+    "family": { "type": "string" },
+    "variant": { "type": "string" },
+    "content_version": { "type": "string" },
+    "schema_versions": { "type": "object" },
+    "hashes": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "id_aliases": { "type": "object" }
+  },
+  "additionalProperties": true
+}

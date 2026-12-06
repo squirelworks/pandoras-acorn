@@ -1,0 +1,442 @@
+"""Compile acorn-level/1 + acorn-language/1 into acorn-export/1, and write a bundle."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import unicodedata
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+ROOT = Path(__file__).resolve().parents[2]  # repository root
+SCHEMA_DIR = ROOT / "schema"
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    return sha256_bytes(path.read_bytes())
+
+
+def _load_doc(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() in {".yaml", ".yml"}:
+        import yaml  # type: ignore
+        data = yaml.safe_load(text)
+    else:
+        data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: expected a mapping")
+    return data
+
+
+def _nfc(text: str) -> str:
+    return unicodedata.normalize("NFC", text or "")
+
+
+def compile_export(level: dict, language: dict, *, texts_key: str = "text") -> dict:
+    """Resolve a level + language document into one acorn-export/1 object.
+
+    Each act carries NFC text for the default script, an answer_set (canonical
+    text plus any `forms`), whitespace tokens, and optional media refs (paths
+    as authored; write_bundle rewrites them to content hashes).
+    """
+    if level.get("schema") != "acorn-level/1":
+        raise ValueError("level document must have schema acorn-level/1")
+    if language.get("schema") != "acorn-language/1":
+        raise ValueError("language document must have schema acorn-language/1")
+    items = language.get("items") or {}
+    sentences = language.get("sentences") or {}
+    bcp47 = str(language.get("language") or "")
+    lang_key = bcp47.split("-")[0].lower() if bcp47 else ""
+    level_id = str(level.get("id") or "")
+    course_id = f"{level_id}-{bcp47}" if bcp47 else level_id
+    speech_script = language.get("speechScript") or "default"
+    scripts = language.get("scripts") or [{"id": speech_script}]
+
+    def entry_text(entry: dict) -> str:
+        return _nfc(str(entry.get(texts_key) or entry.get("text") or ""))
+
+    def answer_set(entry: dict) -> list:
+        canon = entry_text(entry)
+        out = [{"text": canon, "kind": "canonical"}]
+        for form in entry.get("forms") or []:
+            t = _nfc(str(form))
+            if t and t != canon:
+                out.append({"text": t, "kind": "form"})
+        return out
+
+    def tokens(text: str, ipa: Optional[list] = None) -> list:
+        words = text.split()
+        out = []
+        for i, w in enumerate(words):
+            row = {"surface": w}
+            if ipa and i < len(ipa):
+                row["ipa"] = ipa[i]
+            out.append(row)
+        return out
+
+    def audio_refs(entry: dict) -> list:
+        takes = []
+        for t in entry.get("audio") or []:
+            takes.append({
+                "speaker": t.get("speaker"),
+                "pace": t.get("pace") or "1.0",
+                "file": t.get("file"),
+                "alignment": t.get("alignment") or [],
+            })
+        return takes
+
+    def act_for(ref: str, kind: str, usage: str, seq: int) -> dict:
+        if kind == "concept":
+            entry = items[ref]
+            image = None
+            for c in level.get("concepts") or []:
+                if c.get("id") == ref:
+                    image = c.get("image")
+                    break
+        else:
+            entry = sentences[ref]
+            image = None
+        text = entry_text(entry)
+        texts = {speech_script: text}
+        # optional per-script phrases (acorn-language/1 `texts` map)
+        for sid, tx in (entry.get("texts") or {}).items():
+            texts[str(sid)] = _nfc(str(tx))
+        return {
+            "id": f"act-{usage}-{seq}",
+            "usage": usage,
+            "ref": ref,
+            "ref_kind": kind,
+            "texts": texts,
+            "tokens": tokens(text),
+            "answer_set": answer_set(entry),
+            "audio": audio_refs(entry),
+            "image": image,
+            "pronunciation": ({"ipa": entry["ipa"]} if entry.get("ipa") else None),
+        }
+
+    units = []
+    for u in level.get("units") or []:
+        lessons = []
+        for les in u.get("lessons") or []:
+            activities = []
+            for act in les.get("activities") or []:
+                steps = []
+                for st in act.get("steps") or []:
+                    acts, n = [], 0
+                    for usage, key in (("given", "present"), ("challenge", "practice")):
+                        block = st.get(key) or {}
+                        for cid in block.get("concepts") or []:
+                            n += 1
+                            acts.append(act_for(cid, "concept", usage, n))
+                        for sid in block.get("sentences") or []:
+                            n += 1
+                            acts.append(act_for(sid, "sentence", usage, n))
+                    steps.append({"id": str(st.get("id")), "acts": acts})
+                activities.append({"id": str(act.get("id")), "type": str(act.get("type")), "steps": steps})
+            lessons.append({"id": str(les.get("id")), "activities": activities})
+        units.append({"id": str(u.get("id")), "lessons": lessons})
+
+    inventory = {}
+    bag = set()
+    for it in items.values():
+        bag.update(entry_text(it))
+        for tx in (it.get("texts") or {}).values():
+            bag.update(str(tx))
+    inventory[speech_script] = "".join(sorted(bag))
+
+    return {
+        "schema": "acorn-export/1",
+        "course": {
+            "id": course_id,
+            "lang_key": lang_key,
+            "bcp47": bcp47,
+            "variant_id": language.get("variant_id") or bcp47,
+            "title": language.get("title") or course_id,
+            "level": int(level.get("level") or 1),
+            "level_id": level_id,
+            "speech_script": speech_script,
+            "review_status": language.get("reviewStatus") or language.get("review_status") or "",
+        },
+        "scripts": [{"id": (s.get("id") if isinstance(s, dict) else s)} for s in scripts],
+        "units": units,
+        "inventory": inventory,
+        "speakers": language.get("speakers") or [],
+    }
+
+
+def default_extras() -> dict:
+    return {
+        "schema": "acorn-app-extras/1",
+        "grammar_notes": [],
+        "readings": [],
+        "culture_notes": [],
+        "contrast_sets": [],
+        "drill_specs": [],
+    }
+
+
+def default_profile(bcp47: str, lang_key: str = "", g2p: Any = None) -> dict:
+    return {
+        "schema": "runtime-profile/1",
+        "lang_key": lang_key or (bcp47.split("-")[0].lower() if bcp47 else ""),
+        "bcp47": bcp47,
+        "normalization": {"store": "NFC"},
+        "fold": {"profiles": {"strict": [], "loose": ["case(simple)"]}},
+        "tokenizer": {"kind": "whitespace"},
+        "font_chain": [],
+        "g2p": g2p,
+        "keyboard": {},
+        "vectors": {},
+    }
+
+
+def _convert_image(src: Path) -> Tuple[bytes, str]:
+    """Return (bytes, ext). Prefer WebP; fall back to the original file."""
+    if src.suffix.lower() == ".webp":
+        return src.read_bytes(), "webp"
+    try:
+        from PIL import Image
+        import io
+        im = Image.open(src)
+        if im.mode not in ("RGB", "RGBA"):
+            im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+        buf = io.BytesIO()
+        im.save(buf, format="WEBP", quality=80, method=4)
+        return buf.getvalue(), "webp"
+    except Exception:
+        return src.read_bytes(), src.suffix.lower().lstrip(".") or "bin"
+
+
+def _convert_audio(src: Path) -> Tuple[bytes, str]:
+    """Return (bytes, ext). Prefer Opus via ffmpeg; fall back to the original file."""
+    if src.suffix.lower() in {".opus", ".ogg"}:
+        return src.read_bytes(), "opus" if src.suffix.lower() == ".opus" else "ogg"
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg:
+        import tempfile
+        with tempfile.NamedTemporaryFile(suffix=".opus", delete=False) as tmp:
+            out = tmp.name
+        try:
+            r = subprocess.run(
+                [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(src),
+                 "-c:a", "libopus", "-b:a", "24k", out],
+                capture_output=True, text=True)
+            if r.returncode == 0 and os.path.getsize(out) > 0:
+                data = Path(out).read_bytes()
+                return data, "opus"
+        finally:
+            if os.path.exists(out):
+                os.unlink(out)
+    return src.read_bytes(), src.suffix.lower().lstrip(".") or "bin"
+
+
+def _convert_font(src: Path) -> Tuple[bytes, str]:
+    if src.suffix.lower() == ".woff2":
+        return src.read_bytes(), "woff2"
+    try:
+        from fontTools.ttLib import TTFont
+        import io
+        font = TTFont(str(src))
+        font.flavor = "woff2"
+        buf = io.BytesIO()
+        font.save(buf)
+        return buf.getvalue(), "woff2"
+    except Exception:
+        return src.read_bytes(), src.suffix.lower().lstrip(".") or "ttf"
+
+
+def write_bundle(
+    export: dict,
+    out_dir: str | Path,
+    *,
+    extras: Optional[dict] = None,
+    profile: Optional[dict] = None,
+    media_files: Optional[Dict[str, Path]] = None,
+    media_bytes: Optional[Dict[str, Tuple[bytes, str]]] = None,
+    fonts: Optional[List[dict]] = None,
+    licences: Optional[List[Tuple[str, bytes]]] = None,
+    content_version: str = "1.0.0",
+) -> Path:
+    """Write a directory-form `.acornbundle` and return its path.
+
+    media_files maps a source path string (as stored on acts) to a file on disk.
+    media_bytes maps an arbitrary key to (bytes, ext) already prepared by the caller.
+    After writing, act audio/image refs that were rewritten become
+    ``media/<sha256>.<ext>``.
+    """
+    out = Path(out_dir)
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "content").mkdir(parents=True)
+    (out / "extras").mkdir()
+    (out / "media").mkdir()
+    (out / "fonts").mkdir()
+    (out / "licences").mkdir()
+
+    extras = extras or default_extras()
+    course = export.get("course") or {}
+    profile = profile or default_profile(course.get("bcp47") or "", course.get("lang_key") or "")
+
+    # Copy / convert media and rewrite refs in a deep copy of the export.
+    export = json.loads(json.dumps(export))
+    path_to_hash: Dict[str, str] = {}
+
+    def store_media(key: str, data: bytes, ext: str) -> str:
+        digest = sha256_bytes(data)
+        name = f"{digest}.{ext}"
+        dest = out / "media" / name
+        if not dest.exists():
+            dest.write_bytes(data)
+        path_to_hash[key] = f"media/{name}"
+        return path_to_hash[key]
+
+    for key, src in (media_files or {}).items():
+        src = Path(src)
+        if not src.is_file():
+            continue
+        kind = src.suffix.lower()
+        if kind in {".png", ".jpg", ".jpeg", ".gif", ".webp"}:
+            data, ext = _convert_image(src)
+        elif kind in {".wav", ".mp3", ".opus", ".ogg", ".flac", ".m4a"}:
+            data, ext = _convert_audio(src)
+        else:
+            data, ext = src.read_bytes(), kind.lstrip(".") or "bin"
+        store_media(key, data, ext)
+
+    for key, (data, ext) in (media_bytes or {}).items():
+        ext = (ext or "").lstrip(".").lower()
+        if ext in {"png", "jpg", "jpeg", "gif", "webp", "wav", "mp3", "opus", "ogg", "flac", "m4a"}:
+            import tempfile
+            with tempfile.NamedTemporaryFile(suffix="." + ext, delete=False) as tmp:
+                tmp.write(data)
+                tmp_path = Path(tmp.name)
+            try:
+                if ext in {"png", "jpg", "jpeg", "gif", "webp"}:
+                    data, ext = _convert_image(tmp_path)
+                else:
+                    data, ext = _convert_audio(tmp_path)
+            finally:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+        store_media(key, data, ext)
+
+    def rewrite(value: Optional[str]) -> Optional[str]:
+        if not value:
+            return value
+        return path_to_hash.get(value, path_to_hash.get(os.path.normpath(value), value))
+
+    for unit in export.get("units") or []:
+        for les in unit.get("lessons") or []:
+            for acti in les.get("activities") or []:
+                for st in acti.get("steps") or []:
+                    for act in st.get("acts") or []:
+                        img = rewrite(act.get("image"))
+                        # Drop unresolved refs: authored media is optional, and
+                        # a path that was not supplied must not remain as a
+                        # dangling filename in the bundle.
+                        if img and not (out / img).is_file():
+                            img = None
+                        act["image"] = img
+                        kept = []
+                        for take in act.get("audio") or []:
+                            f = rewrite(take.get("file"))
+                            if f and not (out / f).is_file():
+                                f = None
+                            take["file"] = f
+                            if f:
+                                kept.append(take)
+                        act["audio"] = kept
+
+    font_entries = []
+    for font in fonts or []:
+        src = Path(font["path"])
+        if not src.is_file():
+            continue
+        data, ext = _convert_font(src)
+        digest = sha256_bytes(data)
+        name = f"{digest}.{ext}"
+        (out / "fonts" / name).write_bytes(data)
+        lic_name = None
+        if font.get("licence_bytes"):
+            lic_name = font.get("licence_name") or "FONT-LICENCE.txt"
+            (out / "licences" / lic_name).write_bytes(font["licence_bytes"])
+        elif font.get("licence_path") and Path(font["licence_path"]).is_file():
+            lic_name = Path(font["licence_path"]).name
+            shutil.copy2(font["licence_path"], out / "licences" / lic_name)
+        font_entries.append({
+            "file": f"fonts/{name}",
+            "family": font.get("family") or src.stem,
+            "licence": (f"licences/{lic_name}" if lic_name else None),
+        })
+    if font_entries:
+        profile.setdefault("font_chain", [])
+        # keep authored chain and append bundle-relative files
+        profile["font_chain"] = list(profile.get("font_chain") or []) + font_entries
+
+    for name, data in licences or []:
+        (out / "licences" / name).write_bytes(data)
+
+    (out / "content" / "course.json").write_text(
+        json.dumps(export, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out / "extras" / "app-extras.json").write_text(
+        json.dumps(extras, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out / "runtime_profile.json").write_text(
+        json.dumps(profile, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # Hashes of every file except manifest.json itself.
+    hashes = {}
+    for dirpath, _, files in os.walk(out):
+        for fn in files:
+            p = Path(dirpath) / fn
+            rel = p.relative_to(out).as_posix()
+            hashes[rel] = sha256_file(p)
+
+    manifest = {
+        "schema": "acornbundle-manifest/1",
+        "id": course.get("id") or out.name,
+        "family": course.get("level_id") or course.get("id") or out.name,
+        "variant": course.get("bcp47") or course.get("variant_id") or "",
+        "content_version": content_version,
+        "schema_versions": {
+            "acorn-export": "1",
+            "acorn-app-extras": "1",
+            "runtime-profile": "1",
+            "acornbundle-manifest": "1",
+        },
+        "hashes": dict(sorted(hashes.items())),
+        "id_aliases": {},
+    }
+    (out / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return out
+
+
+def emit_from_paths(level_path: str | Path, language_path: str | Path, out_dir: str | Path,
+                    *, content_version: str = "1.0.0") -> Path:
+    """Load source files, compile acorn-export/1, copy any present media, write the bundle."""
+    level_path = Path(level_path)
+    language_path = Path(language_path)
+    level = _load_doc(level_path)
+    language = _load_doc(language_path)
+    export = compile_export(level, language)
+    media: Dict[str, Path] = {}
+    base_l, base_g = level_path.parent, language_path.parent
+    for c in level.get("concepts") or []:
+        if c.get("image"):
+            p = base_l / c["image"]
+            if p.is_file():
+                media[c["image"]] = p
+    for entry in list((language.get("items") or {}).values()) + list((language.get("sentences") or {}).values()):
+        for take in entry.get("audio") or []:
+            if take.get("file"):
+                p = base_g / take["file"]
+                if p.is_file():
+                    media[take["file"]] = p
+    return write_bundle(export, out_dir, media_files=media, content_version=content_version)

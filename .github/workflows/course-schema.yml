@@ -8,6 +8,8 @@ on:
       - "curriculum/**"
       - "langs/**"
       - "tools/**"
+      - "exporters/**"
+      - "targets/acorn-app/**"
       - ".github/workflows/course-schema.yml"
   pull_request:
     paths:
@@ -15,6 +17,8 @@ on:
       - "curriculum/**"
       - "langs/**"
       - "tools/**"
+      - "exporters/**"
+      - "targets/acorn-app/**"
       - ".github/workflows/course-schema.yml"
 
 permissions:
@@ -39,3 +43,5 @@ jobs:
         run: python tools/validate_course.py --selftest
       - name: Validate the sample course
         run: python tools/validate_course.py curriculum/sample-words-1/level.yaml langs/en-US/content.yaml
+      - name: Self-test the acornbundle emitter
+        run: python tools/emit_acornbundle.py --selftest && python -m unittest exporters/acornbundle/tests/test_acornbundle.py

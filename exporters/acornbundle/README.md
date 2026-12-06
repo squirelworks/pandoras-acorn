@@ -1,0 +1,82 @@
+# acornbundle exporter
+
+App-neutral emitter for an `.acornbundle` directory. It lives in the public
+repository so any language-neutral app can consume it. It has no dependency
+on any closed-format pack emitter and does not mention closed format names.
+
+A bundle is the resolved form of one **variant course** (one language tag,
+one curriculum). Dialects and pronunciation variants that share a curriculum
+are emitted as separate bundles.
+
+## Layout (directory form)
+
+```
+<id>.acornbundle/
+  manifest.json              # acornbundle-manifest/1  (SHA-256 of every other file)
+  content/course.json        # acorn-export/1
+  extras/app-extras.json     # acorn-app-extras/1  (empty arrays are valid)
+  runtime_profile.json       # runtime-profile/1
+  media/<sha256>.<ext>       # Opus audio, WebP images when conversion is available
+  fonts/<sha256>.<ext>       # WOFF2 when conversion is available, otherwise the source font
+  licences/                  # per-file licence notes (OFL, content licence, tool-output notes)
+```
+
+The zip form of the same tree is allowed by the design doc; this emitter
+writes a **directory** first so a bundle can be inspected and hashed without
+an archive step. A zip writer can be added later without changing the
+document schemas.
+
+## Boundary
+
+Callers either:
+
+1. Load `acorn-level/1` + `acorn-language/1` and call `emit_from_paths`, or
+2. Build an `acorn-export/1` document themselves (for example after running a
+   G2P pass or attaching already-encoded media) and call `write_bundle`.
+
+`acorn-export/1` is the shared boundary. Closed-format packing stays outside
+this package.
+
+## Command line
+
+From the repository root:
+
+```
+python tools/emit_acornbundle.py emit curriculum/sample-words-1/level.yaml langs/en-US/content.yaml --out /tmp/sample.acornbundle --validate
+python tools/emit_acornbundle.py validate /tmp/sample.acornbundle
+python tools/emit_acornbundle.py --selftest
+python -m unittest exporters/acornbundle/tests/test_acornbundle.py
+```
+
+## Licence
+
+This exporter is app code, so it is dual-licensed MIT OR Apache-2.0 (see
+`LICENSE-MIT` and `LICENSE-APACHE` at the repository root). Bundled course
+content is original and intended under CC BY 4.0 (`LICENSE-CONTENT`). Third
+party fonts and tool-output audio keep their own licences in `licences/`.
+Do not ship share-alike (BY-SA) data in a bundle; use our own data only.
+
+## Open questions (simplest options we picked)
+
+See also `targets/acorn-app/README.md`.
+
+- Directory form, not zip. Zip can be a later packing step of the same tree.
+- Media: convert to Opus (ffmpeg `libopus`, 24 kbps) and WebP (Pillow) when
+  those tools are present; otherwise store the original bytes and keep the
+  original extension. An importer may still prefer Opus/WebP.
+- Fonts: WOFF2 via fontTools+brotli when present; otherwise copy the source
+  TTF/OTF. The family name is taken from the caller.
+- Hashes in `manifest.json` are hex SHA-256 of every file except
+  `manifest.json` itself. The `sha256:` URI prefix is not used.
+- `id_aliases` is always present and empty unless the caller fills it.
+- Audio paces: source `pace` values are copied through; a caller that only
+  has 1.0 can omit the others.
+- `runtime_profile` is a small declarative subset: store-as-NFC, a named
+  fold profile, whitespace tokenisation, an optional G2P id, and a font
+  chain. It is not a full folding DSL.
+- Course `id` is `{level_id}-{bcp47}`. `family` is the language-neutral
+  level id. One bundle per variant, not one bundle holding every variant.
+- We still author `acorn-level/1` and compile it to `acorn-export/1`.
+  `acorn-level/2` grammar-point links are not required for Level 1 and
+  extras arrays stay empty until we have notes to put in them.
+- Keyboard resources and locale-pack roots are not emitted.

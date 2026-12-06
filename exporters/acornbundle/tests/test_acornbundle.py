@@ -1,0 +1,146 @@
+"""Unit tests for the public, app-neutral acornbundle emitter."""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "exporters"))
+
+from acornbundle.emit import compile_export, emit_from_paths, write_bundle  # noqa: E402
+from acornbundle.validate import validate_bundle  # noqa: E402
+
+
+def _docs():
+    import yaml
+    level = yaml.safe_load((ROOT / "curriculum" / "sample-words-1" / "level.yaml").read_text())
+    language = yaml.safe_load((ROOT / "langs" / "en-US" / "content.yaml").read_text())
+    return level, language
+
+
+class CompileExportTests(unittest.TestCase):
+    def test_sample_compiles_nfc_and_forms(self):
+        level, language = _docs()
+        export = compile_export(level, language)
+        self.assertEqual(export["schema"], "acorn-export/1")
+        self.assertEqual(export["course"]["id"], "sample-words-1-en-US")
+        self.assertEqual(export["course"]["bcp47"], "en-US")
+        self.assertEqual(export["course"]["lang_key"], "en")
+        # fish has a forms: [a fish, fish] entry; canonical is "a fish"
+        acts = []
+        for u in export["units"]:
+            for les in u["lessons"]:
+                for acti in les["activities"]:
+                    for st in acti["steps"]:
+                        acts.extend(st["acts"])
+        fish = [a for a in acts if a["ref"] == "fish"]
+        self.assertTrue(fish)
+        texts = {ans["text"] for ans in fish[0]["answer_set"]}
+        self.assertIn("a fish", texts)
+        self.assertIn("fish", texts)
+        # given vs challenge
+        self.assertTrue(any(a["usage"] == "given" for a in acts))
+        self.assertTrue(any(a["usage"] == "challenge" for a in acts))
+        for a in acts:
+            for t in a["texts"].values():
+                import unicodedata
+                self.assertEqual(t, unicodedata.normalize("NFC", t))
+
+    def test_rejects_wrong_schema(self):
+        with self.assertRaises(ValueError):
+            compile_export({"schema": "nope", "id": "x", "units": []},
+                           {"schema": "acorn-language/1", "language": "en"})
+
+
+class BundleRoundtripTests(unittest.TestCase):
+    def test_emit_and_validate_sample_without_media(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "sample-words-1-en-US.acornbundle"
+            emit_from_paths(
+                ROOT / "curriculum" / "sample-words-1" / "level.yaml",
+                ROOT / "langs" / "en-US" / "content.yaml",
+                out,
+            )
+            self.assertTrue((out / "manifest.json").is_file())
+            self.assertTrue((out / "content" / "course.json").is_file())
+            self.assertTrue((out / "extras" / "app-extras.json").is_file())
+            self.assertTrue((out / "runtime_profile.json").is_file())
+            report = validate_bundle(out)
+            self.assertEqual(report.errors, [], report.errors)
+            manifest = json.loads((out / "manifest.json").read_text())
+            self.assertEqual(manifest["schema"], "acornbundle-manifest/1")
+            self.assertEqual(manifest["family"], "sample-words-1")
+            self.assertEqual(manifest["variant"], "en-US")
+            self.assertEqual(manifest["id_aliases"], {})
+            self.assertIn("content/course.json", manifest["hashes"])
+            self.assertNotIn("manifest.json", manifest["hashes"])
+            extras = json.loads((out / "extras" / "app-extras.json").read_text())
+            self.assertEqual(extras["schema"], "acorn-app-extras/1")
+            self.assertEqual(extras["grammar_notes"], [])
+            profile = json.loads((out / "runtime_profile.json").read_text())
+            self.assertEqual(profile["normalization"]["store"], "NFC")
+            self.assertEqual(profile["tokenizer"]["kind"], "whitespace")
+
+    def test_hash_mismatch_is_caught(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "b.acornbundle"
+            emit_from_paths(
+                ROOT / "curriculum" / "sample-words-1" / "level.yaml",
+                ROOT / "langs" / "en-US" / "content.yaml",
+                out,
+            )
+            (out / "content" / "course.json").write_text(
+                (out / "content" / "course.json").read_text() + " ",
+            )
+            report = validate_bundle(out)
+            self.assertTrue(any("hash mismatch" in e for e in report.errors))
+
+    def test_write_bundle_rewrites_media_refs(self):
+        level, language = _docs()
+        export = compile_export(level, language)
+        png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 8
+        wav_header = (
+            b"RIFF" + (36 + 16).to_bytes(4, "little") + b"WAVE"
+            + b"fmt " + (16).to_bytes(4, "little")
+            + (1).to_bytes(2, "little") + (1).to_bytes(2, "little")
+            + (8000).to_bytes(4, "little") + (16000).to_bytes(4, "little")
+            + (2).to_bytes(2, "little") + (16).to_bytes(2, "little")
+            + b"data" + (16).to_bytes(4, "little") + b"\x00" * 16
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src"
+            src.mkdir()
+            img = src / "apple.png"
+            aud = src / "apple-a.wav"
+            # A tiny valid-enough PNG is not required; if Pillow rejects it,
+            # the emitter stores the original bytes.
+            img.write_bytes(png)
+            aud.write_bytes(wav_header)
+            out = Path(tmp) / "b.acornbundle"
+            write_bundle(export, out, media_files={"images/apple.png": img, "audio/apple-a.wav": aud})
+            course = json.loads((out / "content" / "course.json").read_text())
+            refs = []
+            for u in course["units"]:
+                for les in u["lessons"]:
+                    for acti in les["activities"]:
+                        for st in acti["steps"]:
+                            for act in st["acts"]:
+                                if act.get("image"):
+                                    refs.append(act["image"])
+                                for t in act.get("audio") or []:
+                                    if t.get("file"):
+                                        refs.append(t["file"])
+            rewritten = [r for r in refs if r.startswith("media/")]
+            self.assertTrue(rewritten, refs)
+            for r in rewritten:
+                self.assertTrue((out / r).is_file(), r)
+            report = validate_bundle(out)
+            self.assertEqual(report.errors, [], report.errors)
+
+
+if __name__ == "__main__":
+    unittest.main()
