@@ -33,7 +33,7 @@ IRREGULAR = (
 
 
 def _ci(word: str) -> str:
-    return "".join(f"[{c.lower()}{c.upper()}]" if c.isalpha() else re.escape(c) for c in word)
+    return "".join(f"[{c.lower()}{c.upper()}]" if c.isalpha() else c for c in word)
 
 
 _GRANDFATHERED = "|".join(_ci(t) for t in IRREGULAR)

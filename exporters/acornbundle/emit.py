@@ -45,6 +45,7 @@ def _nfc(text: str) -> str:
 
 # BCP 47 tags (RFC 5646 grammar; see bcp47.py), used for UI-locale keys and course tags.
 from . import bcp47 as _bcp47
+from . import fontlicence
 BCP47_KEY = re.compile(_bcp47.PATTERN)
 
 NOTICE_KINDS = ("legal", "disclaimer", "attribution", "other")
@@ -381,7 +382,7 @@ def _convert_audio(src: Path) -> Tuple[bytes, str]:
     return src.read_bytes(), src.suffix.lower().lstrip(".") or "bin"
 
 
-def subset_font(src: Path, text: str) -> bytes:
+def subset_font(src: Path, text: str, rename: Optional[str] = None) -> bytes:
     """WOFF2 subset of `src` keeping only the glyphs for `text` (all layout
     features kept, so shaping and `locl` glyph forms still work)."""
     from fontTools import subset  # type: ignore
@@ -396,26 +397,32 @@ def subset_font(src: Path, text: str) -> bytes:
     sub = subset.Subsetter(opts)
     sub.populate(text=text)
     sub.subset(font)
+    if rename:
+        fontlicence.rename_font(font, rename)
     import io
     buf = io.BytesIO()
     subset.save_font(font, buf, opts)
     return buf.getvalue()
 
 
-def _convert_font(src: Path, subset_text: Optional[str] = None) -> Tuple[bytes, str]:
+def _convert_font(src: Path, subset_text: Optional[str] = None, rename: Optional[str] = None) -> Tuple[bytes, str]:
     if subset_text:
-        return subset_font(src, subset_text), "woff2"
-    if src.suffix.lower() == ".woff2":
+        return subset_font(src, subset_text, rename), "woff2"
+    if src.suffix.lower() == ".woff2" and not rename:
         return src.read_bytes(), "woff2"
     try:
         from fontTools.ttLib import TTFont
         import io
         font = TTFont(str(src))
+        if rename:
+            fontlicence.rename_font(font, rename)
         font.flavor = "woff2"
         buf = io.BytesIO()
         font.save(buf)
         return buf.getvalue(), "woff2"
     except Exception:
+        if rename:
+            raise
         return src.read_bytes(), src.suffix.lower().lstrip(".") or "ttf"
 
 
@@ -535,12 +542,26 @@ def write_bundle(
                         act["audio"] = kept
 
     font_entries = []
+    note_entries = []
     for font in fonts or []:
         src = Path(font["path"])
         if not src.is_file():
             continue
         subset_text = font.get("subset_text")
-        data, ext = _convert_font(src, subset_text)
+        # A licence that reserves font names forbids them as the name of our modified copy.
+        lic_text = fontlicence.licence_text_of(font)
+        rfns = fontlicence.reserved_font_names(lic_text or "")
+        family = font.get("family") or src.stem
+        if rfns:
+            clash = [r for r in rfns if fontlicence._mentions(family, r)]
+            if clash:
+                raise ValueError(f"font family {family!r} uses Reserved Font Name(s) {clash}; "
+                                 f"give the converted copy another name (e.g. AcornSerif)")
+        from fontTools.ttLib import TTFont as _TT  # noqa: N814
+        orig = _TT(str(src), lazy=True)
+        orig_family, orig_copyright = fontlicence.family_of(orig), (orig["name"].getDebugName(0) or "")
+        orig_version = orig["name"].getDebugName(5) or ""
+        data, ext = _convert_font(src, subset_text, family if rfns else None)
         digest = sha256_bytes(data)
         name = f"{digest}.{ext}"
         (out / "fonts" / name).write_bytes(data)
@@ -565,6 +586,14 @@ def write_bundle(
         if subset_text:
             entry["subset"] = True
         font_entries.append(entry)
+        note_entries.append({
+            "family": entry["family"], "file": entry["file"], "licence_file": entry["licence"],
+            "source_family": orig_family, "source_version": orig_version, "copyright": orig_copyright,
+            "subset": bool(subset_text), "converted": src.suffix.lower() != ".woff2" or bool(subset_text),
+            "reserved_names": rfns,
+        })
+    if note_entries:
+        (out / "licences" / "FONTS-NOTE.txt").write_text(fontlicence.font_note(note_entries), encoding="utf-8")
     if font_entries:
         profile.setdefault("font_chain", [])
         # keep authored chain and append bundle-relative files

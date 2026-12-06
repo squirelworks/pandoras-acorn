@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import List
 
-from . import bcp47
+from . import bcp47, fontlicence
 from .emit import ROOT, SCHEMA_DIR, is_bcp47_key, NOTICE_KINDS, sha256_file
 from .translit import run_tests as run_translit_tests
 
@@ -227,6 +227,7 @@ def validate_bundle(path: str | Path) -> Report:
         if course:
             check_directions(profile, course, report)
             check_font_coverage(profile, course, root, report)
+        check_font_names(profile, root, report)
     return report
 
 
@@ -353,6 +354,37 @@ def _script_texts(course: dict) -> dict:
                         for sid, tx in (act.get("texts") or {}).items():
                             out.setdefault(sid, set()).update(str(tx))
     return out
+
+
+def check_font_names(profile: dict, root: Path, report: Report) -> None:
+    """A font whose licence reserves font names must not carry them as its own name
+    (OFL 1.1: a subset or conversion is a Modified Version)."""
+    try:
+        from fontTools.ttLib import TTFont  # type: ignore
+    except ImportError:
+        return
+    for f in profile.get("font_chain") or []:
+        if not isinstance(f, dict) or not f.get("file"):
+            continue
+        path = root / f["file"]
+        lic = f.get("licence")
+        if not path.is_file():
+            continue
+        if not lic or not (root / lic).is_file():
+            report.warn(f"{f['file']}: font has no licence file in licences/")
+            continue
+        rfns = fontlicence.reserved_font_names((root / lic).read_text(encoding="utf-8", errors="replace"))
+        if not rfns:
+            continue
+        try:
+            font = TTFont(str(path), lazy=True)
+        except Exception as exc:  # pragma: no cover
+            report.err(f"{f['file']}: cannot read font: {exc}")
+            continue
+        for problem in fontlicence.name_conflicts(font, rfns):
+            report.err(f"{f['file']}: {problem}; rename the modified copy (OFL 1.1)")
+        if any(fontlicence._mentions(str(f.get("family") or ""), r) for r in rfns):
+            report.err(f"{f['file']}: font_chain family {f.get('family')!r} uses a Reserved Font Name")
 
 
 def check_font_coverage(profile: dict, course: dict, root: Path, report: Report) -> None:

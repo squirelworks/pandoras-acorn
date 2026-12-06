@@ -107,6 +107,17 @@ rules. Each private-use subtag is 1-8 letters or digits, so `la-x-classical`
 (9) is refused. The IANA registry is not consulted. `bcp47.py` holds the
 pattern, and the schemas carry the same pattern (a test keeps them equal).
 
+## Font licences and Reserved Font Names
+
+A font entry may carry `licence_path` or `licence_bytes`. When that licence
+declares OFL Reserved Font Names (`with Reserved Font Names "A" and "B"`), the
+emitter renames the converted or subset copy to the entry's `family` (which must
+not use a Reserved Font Name) in the font's name table and keeps the copyright
+and licence statements. Every disc with fonts also gets
+`licences/FONTS-NOTE.txt`, naming the source font, the changes (subset, WOFF2)
+and any rename. The validator fails a font whose name table still uses a
+Reserved Font Name declared by its licence.
+
 ## Answer folding
 
 `runtime_profile.json` `fold.profiles` is an ordered map of profile name to a
