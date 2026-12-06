@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import List
 
 from .emit import ROOT, SCHEMA_DIR, is_bcp47_key, NOTICE_KINDS, sha256_file
+from .translit import run_tests as run_translit_tests
 
 
 class Report:
@@ -210,4 +211,42 @@ def validate_bundle(path: str | Path) -> Report:
             report.err("runtime_profile.json: schema must be runtime-profile/1")
         if profile.get("normalization", {}).get("store") not in (None, "NFC"):
             report.warn("runtime_profile: authored text is expected to be stored as NFC")
+        check_keyboard(profile, root, report, (manifest or {}).get("schema_versions") or {})
     return report
+
+
+def check_keyboard(profile: dict, root: Path, report: Report, schema_versions: dict) -> None:
+    """Input profiles and the acorn-translit/1 tables they point at."""
+    kb = profile.get("keyboard") or {}
+    profiles = kb.get("profiles") or []
+    ids = [p.get("id") for p in profiles if isinstance(p, dict)]
+    if len(ids) != len(set(ids)):
+        report.err("runtime_profile: keyboard profile ids must be unique")
+    if kb.get("default") is not None and kb.get("default") not in ids:
+        report.err(f"runtime_profile: keyboard.default {kb.get('default')!r} is not a profile id")
+    tables = {}
+    for p in profiles:
+        for rel in (p.get("translit") or []) if isinstance(p, dict) else []:
+            path = root / rel
+            if not path.is_file():
+                report.err(f"runtime_profile: keyboard profile {p.get('id')!r} points at missing {rel}")
+                continue
+            if rel in tables:
+                continue
+            try:
+                table = json.loads(path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                report.err(f"{rel}: invalid JSON: {exc}")
+                continue
+            tables[rel] = table
+            _check_schema(table, "acorn-translit-1.schema.json", rel, report)
+            if isinstance(table, dict) and table.get("rules"):
+                for msg in run_translit_tests(table):
+                    report.err(f"{rel}: test failed: {msg}")
+    if tables and str(schema_versions.get("acorn-translit", "")) != "1":
+        report.err("manifest.json: schema_versions must list acorn-translit 1 when the bundle has translit tables")
+    known = {t.get("id") for t in tables.values() if isinstance(t, dict)}
+    for rel, t in tables.items():
+        inv = t.get("inverse") if isinstance(t, dict) else None
+        if inv and inv not in known:
+            report.warn(f"{rel}: inverse table {inv!r} is not in this bundle")

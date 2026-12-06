@@ -82,7 +82,24 @@ See also `targets/acorn-app/README.md`.
 - We still author `acorn-level/1` and compile it to `acorn-export/1`.
   `acorn-level/2` grammar-point links are not required for Level 1 and
   extras arrays stay empty until we have notes to put in them.
-- Keyboard resources and locale-pack roots are not emitted.
+- Locale-pack roots are not emitted. Keyboard data is: see below.
+
+## Keyboards and transliteration input
+
+`runtime_profile.json` carries `keyboard.profiles[]`, one input profile per
+course script. Unless the caller authors a profile for a script, it is
+**derived from the course text**: the base letters used, a shift layer when
+the script has case, the combining marks needed, and per base letter only the
+composed forms that occur (no impossible stacks), plus punctuation seen in
+answers. `keyboard.default` names the first profile.
+
+Callers may pass `translit_tables=[{"script": <script id or None>, "table":
+<acorn-translit/1>}]` to `write_bundle`. Each table is written to
+`input/translit/<id>.json`, linked from the matching profiles, and listed as
+`acorn-translit: "1"` in `schema_versions`. Tables are declarative
+(longest or first match, `unless_next` and `at_word_end` guards, output in
+NFC); `translit.py` is the reference interpreter. The validator checks each
+table against `schema/acorn-translit-1.schema.json` and runs its `tests`.
 
 ## Names, notices and licences (read from the disc)
 

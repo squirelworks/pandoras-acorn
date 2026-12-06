@@ -36,4 +36,5 @@ The exporter documents the simplest option taken for each ambiguity; see
 - One bundle per variant course. Shared curriculum, separate language files.
 - Author `acorn-level/1`, compile to `acorn-export/1`. Extras stay empty
   until there is original material to put in them.
-- No keyboard resources, no locale-pack root, no share-alike (BY-SA) data.
+- Keyboard input profiles derived from the course text, plus optional
+  `acorn-translit/1` tables; no locale-pack root, no share-alike (BY-SA) data.

@@ -12,6 +12,8 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from .keyboard import build_keyboard
+
 ROOT = Path(__file__).resolve().parents[2]  # repository root
 SCHEMA_DIR = ROOT / "schema"
 
@@ -380,6 +382,7 @@ def write_bundle(
     fonts: Optional[List[dict]] = None,
     licences: Optional[List[Tuple[str, bytes]]] = None,
     content_version: str = "1.0.0",
+    translit_tables: Optional[List[dict]] = None,
 ) -> Path:
     """Write a directory-form `.acornbundle` and return its path.
 
@@ -387,6 +390,11 @@ def write_bundle(
     media_bytes maps an arbitrary key to (bytes, ext) already prepared by the caller.
     After writing, act audio/image refs that were rewritten become
     ``media/<sha256>.<ext>``.
+
+    translit_tables is a list of ``{"script": <course script id or None>,
+    "table": <acorn-translit/1>}``; each table is written to
+    ``input/translit/<id>.json`` and linked from the keyboard input profiles,
+    which are derived from the course text unless the profile authors them.
     """
     out = Path(out_dir)
     if out.exists():
@@ -502,6 +510,15 @@ def write_bundle(
     for name, data in licences or []:
         (out / "licences" / name).write_bytes(data)
 
+    refs = []
+    for entry in translit_tables or []:
+        table = entry["table"]
+        rel = f"input/translit/{table['id']}.json"
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        (out / rel).write_text(json.dumps(table, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        refs.append((entry.get("script"), rel))
+    profile["keyboard"] = build_keyboard(export, profile.get("keyboard"), refs)
+
     (out / "content" / "course.json").write_text(
         json.dumps(export, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out / "extras" / "app-extras.json").write_text(
@@ -528,6 +545,7 @@ def write_bundle(
             "acorn-app-extras": "1",
             "runtime-profile": "1",
             "acornbundle-manifest": "1",
+            **({"acorn-translit": "1"} if refs else {}),
         },
         "hashes": dict(sorted(hashes.items())),
         "id_aliases": {},

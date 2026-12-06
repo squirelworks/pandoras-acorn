@@ -8,8 +8,11 @@ into that document.
 
 from .emit import compile_export, write_bundle, emit_from_paths, sha256_file, sha256_bytes
 from .validate import validate_bundle, Report
+from .keyboard import derive_input_profiles
+from . import translit
 
 __all__ = [
     "compile_export", "write_bundle", "emit_from_paths",
     "validate_bundle", "Report", "sha256_file", "sha256_bytes",
+    "derive_input_profiles", "translit",
 ]

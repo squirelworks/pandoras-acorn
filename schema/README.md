@@ -16,8 +16,9 @@ JSON Schema:
 - [`acorn-app-extras-1.schema.json`](acorn-app-extras-1.schema.json) — `schema: acorn-app-extras/1`
 - [`runtime-profile-1.schema.json`](runtime-profile-1.schema.json) — `schema: runtime-profile/1`
 - [`acornbundle-manifest-1.schema.json`](acornbundle-manifest-1.schema.json) — `schema: acornbundle-manifest/1`
+- [`acorn-translit-1.schema.json`](acorn-translit-1.schema.json) — `schema: acorn-translit/1` (transliteration-input tables)
 
-The last four describe the app-neutral `.acornbundle` written by
+The last five describe the app-neutral `.acornbundle` written by
 [`exporters/acornbundle/`](../exporters/acornbundle/).
 
 Validate with:
