@@ -84,12 +84,17 @@ def compile_export(level: dict, language: dict, *, texts_key: str = "text") -> d
     def audio_refs(entry: dict) -> list:
         takes = []
         for t in entry.get("audio") or []:
-            takes.append({
+            row = {
                 "speaker": t.get("speaker"),
                 "pace": t.get("pace") or "1.0",
+                "source": t.get("source") or "synthetic",   # synthetic | human
                 "file": t.get("file"),
                 "alignment": t.get("alignment") or [],
-            })
+            }
+            for k in ("licence", "attribution"):
+                if t.get(k):
+                    row[k] = t[k]
+            takes.append(row)
         return takes
 
     def act_for(ref: str, kind: str, usage: str, seq: int) -> dict:
@@ -350,7 +355,9 @@ def write_bundle(
                             if f and not (out / f).is_file():
                                 f = None
                             take["file"] = f
-                            if f:
+                            # An unrendered synthetic take is simply absent; any other take
+                            # (human, or an unknown source) stays so the validator can flag it.
+                            if f or (take.get("source") or "synthetic") != "synthetic":
                                 kept.append(take)
                         act["audio"] = kept
 

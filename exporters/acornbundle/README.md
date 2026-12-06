@@ -54,6 +54,9 @@ This exporter is app code, so it is dual-licensed MIT OR Apache-2.0 (see
 `LICENSE-MIT` and `LICENSE-APACHE` at the repository root). Bundled course
 content is original and intended under CC BY 4.0 (`LICENSE-CONTENT`). Third
 party fonts and tool-output audio keep their own licences in `licences/`.
+Each audio take records `source` (`synthetic` or `human`); human takes also carry
+`licence` and `attribution`, and the validator rejects an unknown source or a human
+take without a file.
 Do not ship share-alike (BY-SA) data in a bundle; use our own data only.
 
 ## Open questions (simplest options we picked)

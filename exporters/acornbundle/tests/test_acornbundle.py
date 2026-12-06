@@ -142,5 +142,50 @@ class BundleRoundtripTests(unittest.TestCase):
             self.assertEqual(report.errors, [], report.errors)
 
 
+class TakeSourceTests(unittest.TestCase):
+    def test_source_defaults_to_synthetic_and_human_is_carried(self):
+        level, language = _docs()
+        language["items"]["apple"]["audio"] = [
+            {"speaker": "a", "file": "audio/apple-a.wav"},
+            {"speaker": "b", "source": "human", "file": "rec/apple.wav", "licence": "CC BY 4.0",
+             "attribution": "A. Reader", "alignment": [{"text": "an", "start_ms": 0, "end_ms": 90},
+                                                      {"text": "apple", "start_ms": 90, "end_ms": 600}]},
+        ]
+        export = compile_export(level, language)
+        acts = [a for u in export["units"] for les in u["lessons"] for ac in les["activities"]
+                for st in ac["steps"] for a in st["acts"] if a["ref"] == "apple"]
+        takes = acts[0]["audio"]
+        self.assertEqual([t["source"] for t in takes], ["synthetic", "human"])
+        self.assertEqual(takes[1]["licence"], "CC BY 4.0")
+        self.assertEqual(takes[1]["alignment"][1]["text"], "apple")
+
+    def test_validator_flags_bad_source_and_human_without_file(self):
+        level, language = _docs()
+        export = compile_export(level, language)
+        act = export["units"][0]["lessons"][0]["activities"][0]["steps"][0]["acts"][0]
+        act["audio"] = [{"speaker": "a", "source": "robot", "file": None},
+                        {"speaker": "b", "source": "human", "file": None}]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "b.acornbundle"
+            write_bundle(export, out)
+            errs = validate_bundle(out).errors
+        self.assertTrue(any("must be synthetic or human" in e for e in errs), errs)
+        self.assertTrue(any("human take without a file" in e for e in errs), errs)
+
+    def test_language_schema_requires_file_for_human_take(self):
+        import jsonschema
+        schema = json.loads((ROOT / "schema" / "language.schema.json").read_text())
+        base = {"schema": "acorn-language/1", "level": "x", "language": "en",
+                "speakers": [{"id": "a"}], "items": {"apple": {"text": "apple", "audio": []}}}
+        ok = json.loads(json.dumps(base)); ok["items"]["apple"]["audio"] = [
+            {"speaker": "a", "source": "human", "file": "r.wav", "licence": "CC0"}]
+        bad = json.loads(json.dumps(base)); bad["items"]["apple"]["audio"] = [{"speaker": "a", "source": "human"}]
+        worse = json.loads(json.dumps(base)); worse["items"]["apple"]["audio"] = [{"speaker": "a", "source": "robot"}]
+        v = jsonschema.Draft202012Validator(schema)
+        self.assertEqual(list(v.iter_errors(ok)), [])
+        self.assertTrue(list(v.iter_errors(bad)))
+        self.assertTrue(list(v.iter_errors(worse)))
+
+
 if __name__ == "__main__":
     unittest.main()

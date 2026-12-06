@@ -77,6 +77,14 @@ this file), optional `pace` (a free-form label for this take's speaking pace,
 for example a slower reading). There is no fixed set of paces. Files may be
 listed before they have been generated.
 
+`source` says where a take comes from: `synthetic` (default; a build tool renders
+it from the phonetic data, so `file` is optional) or `human` (a supplied recording
+that replaces the synthetic take). A human take needs a `file`, should carry
+`licence` and `attribution` (shown wherever the recording ships), and a phrase of
+more than one word should carry an `alignment` (`[{text, start_ms, end_ms}]` in the
+recording's own timeline). Exporters carry `source`, `licence` and `attribution`
+through to the bundle, so a build can tell recorded from generated audio.
+
 A language file must supply wording for every concept in the level, and for
 every sentence a step references. Extra item keys that are not in the level
 are an error.

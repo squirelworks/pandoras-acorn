@@ -232,8 +232,17 @@ def check_takes(takes: list, speaker_set: set, path: Path, where: str, report: R
         spk = take.get("speaker")
         if spk not in speaker_set:
             report.err(f"{where}: audio take {i} refers to unknown speaker {spk!r}")
+        src = take.get("source", "synthetic")
+        if src not in ("synthetic", "human"):
+            report.err(f"{where}: audio take {i} source must be synthetic or human, got {src!r}")
+        if src == "human":
+            if not take.get("file"):
+                report.err(f"{where}: audio take {i} is a human recording and needs a file")
+            if not take.get("licence"):
+                report.warn(f"{where}: human take {i} has no licence; say how it may be redistributed")
         if take.get("file"):
-            check_media(path, take["file"], f"{where}: audio take {i}", report, required=require_media)
+            check_media(path, take["file"], f"{where}: audio take {i}", report,
+                        required=require_media or src == "human")
 
 
 def validate(level_path: Path, language_paths: list[Path], require_media: bool = False) -> Report:

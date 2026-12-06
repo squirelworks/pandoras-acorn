@@ -120,6 +120,13 @@ def validate_bundle(path: str | Path) -> Report:
                             if img and not (root / img).is_file():
                                 report.err(f"missing image {img} (act {act.get('id')})")
                             for take in act.get("audio") or []:
+                                src = take.get("source", "synthetic")
+                                if src not in ("synthetic", "human"):
+                                    report.err(f"audio take source must be synthetic or human, got {src!r} (act {act.get('id')})")
+                                if src == "human" and not take.get("file"):
+                                    report.err(f"human take without a file (act {act.get('id')})")
+                                if src == "human" and not take.get("licence"):
+                                    report.warn(f"human take without a licence (act {act.get('id')})")
                                 f = take.get("file")
                                 if f and not (root / f).is_file():
                                     report.err(f"missing audio {f} (act {act.get('id')})")
