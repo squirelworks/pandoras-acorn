@@ -97,6 +97,17 @@ rename the subset. `licence_name` avoids clashes when two fonts ship an
 `OFL.txt`. The validator checks that a font naming `scripts` covers every
 character of those scripts' text (doc 29b ML-FN-5a; needs fontTools).
 
+## Answer folding
+
+`runtime_profile.json` `fold.profiles` is an ordered map of profile name to a
+list of named primitives (for example `strict: []`,
+`macron_optional: [strip_macron_breve]`, `loose: [case(simple), strip_punct]`).
+An app checks the exact answer first, then each profile in order, and says which
+primitives let an answer pass. Folding is only for comparing answers and never
+changes what is shown. `fold.letters` lists characters that count as letters
+(never stripped as punctuation). The validator warns on names outside
+`FOLD_PRIMITIVES` in `validate.py`. Apps must treat an unknown name as no fold.
+
 ## Writing direction
 
 Direction is authored, never guessed (doc 29b ML-BD-1). A language file may

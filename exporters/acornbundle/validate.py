@@ -212,10 +212,50 @@ def validate_bundle(path: str | Path) -> Report:
         if profile.get("normalization", {}).get("store") not in (None, "NFC"):
             report.warn("runtime_profile: authored text is expected to be stored as NFC")
         check_keyboard(profile, root, report, (manifest or {}).get("schema_versions") or {})
+        check_fold(profile, report)
         if course:
             check_directions(profile, course, report)
             check_font_coverage(profile, course, root, report)
     return report
+
+
+# Named fold primitives a runtime profile may list (doc 28 §3.5.5, doc 29b
+# §2.5). Apps may implement a subset and must treat unknown names as "no fold".
+FOLD_PRIMITIVES = frozenset({
+    "nfc", "precomposed", "case", "strip_macron_breve", "ligature_ae_oe", "j_to_i", "v_to_u",
+    "strip_punct", "sigma_final_fold", "strip_breathing", "strip_accent", "monotonic",
+    "iota_subscript_adscript", "elision_apostrophes", "strip_all_marks", "strip_tone_marks",
+    "strip_all_diacritics", "explicit_map", "protect_letters",
+})
+
+
+def _fold_name_ok(name: str) -> bool:
+    if name in FOLD_PRIMITIVES:
+        return True
+    if name.startswith("case(") and name.endswith(")"):
+        arg = name[5:-1]
+        return arg in ("none", "simple") or (arg.startswith("locale:") and len(arg) > 7)
+    return False
+
+
+def check_fold(profile: dict, report: Report) -> None:
+    """Fold profiles: an ordered map of name -> primitive list (the answer ladder)."""
+    fold = profile.get("fold")
+    if fold is None:
+        return
+    profiles = fold.get("profiles") if isinstance(fold, dict) else None
+    if not isinstance(profiles, dict):
+        report.err("runtime_profile: fold.profiles must be an object of name -> [primitive]")
+        return
+    if "strict" not in profiles:
+        report.warn("runtime_profile: fold.profiles has no 'strict' profile")
+    for name, prims in profiles.items():
+        if not isinstance(prims, list) or not all(isinstance(p, str) for p in prims):
+            report.err(f"runtime_profile: fold profile {name!r} must be a list of primitive names")
+            continue
+        for p in prims:
+            if not _fold_name_ok(p):
+                report.warn(f"runtime_profile: fold profile {name!r} names unknown primitive {p!r}")
 
 
 def _strong_direction(text: str) -> str:
