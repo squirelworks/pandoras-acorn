@@ -216,6 +216,7 @@ def validate_bundle(path: str | Path) -> Report:
         _check_schema(extras, "acorn-app-extras-1.schema.json", "extras/app-extras.json", report)
         if extras.get("schema") != "acorn-app-extras/1":
             report.err("extras/app-extras.json: schema must be acorn-app-extras/1")
+        check_extras(extras, course, report)
     if profile:
         _check_schema(profile, "runtime-profile-1.schema.json", "runtime_profile.json", report)
         if profile.get("schema") != "runtime-profile/1":
@@ -238,6 +239,8 @@ FOLD_PRIMITIVES = frozenset({
     "strip_punct", "sigma_final_fold", "strip_breathing", "strip_accent", "monotonic",
     "iota_subscript_adscript", "elision_apostrophes", "strip_all_marks", "strip_tone_marks",
     "strip_all_diacritics", "explicit_map", "protect_letters",
+    # things a closed pack format cannot declare (docs 30, 31); the app does them at compare time
+    "ignore_joiners", "digit_unify", "hangul_jamo", "pinyin_tone_numbers",
 })
 
 
@@ -280,6 +283,67 @@ def check_fold(profile: dict, report: Report) -> None:
                                 ("protect_letters", protect, "protect_letters")):
             if prim in prims and not have:
                 report.warn(f"runtime_profile: fold profile {name!r} uses {prim} but fold.{key} is not declared")
+
+
+def _acts_of(course: dict):
+    for unit in course.get("units") or []:
+        for les in unit.get("lessons") or []:
+            for acti in les.get("activities") or []:
+                for st in acti.get("steps") or []:
+                    for act in st.get("acts") or []:
+                        yield unit, les, act
+
+
+def check_extras(extras: dict, course: dict, report: Report) -> None:
+    """Glossary, grammar notes and readings must point at things the course has (warnings: the
+    app ignores a dangling reference, it never fails on one)."""
+    if not course:
+        return
+    units = {u.get("id") for u in course.get("units") or []}
+    refs: dict = {}
+    imageless = set()
+    for _, _, act in _acts_of(course):
+        refs.setdefault(act.get("ref_kind") or "concept", set()).add(act.get("ref"))
+        if (act.get("ref_kind") or "concept") == "concept" and not act.get("image"):
+            imageless.add(act.get("ref"))
+    gl = extras.get("glossary") or {}
+    for kind, key in (("concept", "concepts"), ("sentence", "sentences")):
+        table = gl.get(key) or {}
+        for rid in sorted(set(table) - refs.get(kind, set())):
+            report.warn(f"extras: glossary.{key} has {rid!r}, which the course does not use")
+        for rid, text in table.items():
+            if not str(text).strip():
+                report.warn(f"extras: glossary.{key}.{rid} is empty")
+    if gl.get("concepts") is not None and imageless:
+        bare = sorted(r for r in imageless if r not in (gl.get("concepts") or {}))
+        if bare:
+            report.warn(f"extras: {len(bare)} words with no picture have no glossary gloss (e.g. {', '.join(bare[:5])})")
+    seen = set()
+    for n in extras.get("grammar_notes") or []:
+        if not isinstance(n, dict):
+            continue
+        if n.get("unit") and n["unit"] not in units:
+            report.warn(f"extras: grammar note {n.get('id')!r} names unit {n['unit']!r}, not in the course")
+        key = (n.get("id"), n.get("locale"))
+        if key in seen:
+            report.warn(f"extras: grammar note {n.get('id')!r} ({n.get('locale')}) appears twice")
+        seen.add(key)
+    for r in extras.get("readings") or []:
+        if not isinstance(r, dict):
+            continue
+        if r.get("unit") and r["unit"] not in units:
+            report.warn(f"extras: reading {r.get('id')!r} names unit {r['unit']!r}, not in the course")
+        for sid in r.get("sentences") or []:
+            if sid not in refs.get("sentence", set()):
+                report.warn(f"extras: reading {r.get('id')!r} uses sentence {sid!r}, which no act of the course carries")
+    drafts = sum(1 for x in (extras.get("grammar_notes") or []) + (extras.get("readings") or [])
+                 if isinstance(x, dict) and x.get("status") == "ai-draft")
+    if drafts:
+        report.warn(f"extras: {drafts} notes/readings are status ai-draft (unreviewed)")
+    # unit/lesson titles (acorn-export/1 `titles`): partly titled courses are probably a mistake
+    titled = [bool(u.get("titles")) for u in course.get("units") or []]
+    if any(titled) and not all(titled):
+        report.warn("content/course.json: some units have titles and some do not")
 
 
 def _strong_direction(text: str) -> str:

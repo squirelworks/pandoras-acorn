@@ -134,7 +134,11 @@ decomposition), `strip_tone_marks` removes only the combining marks listed in
 keeps the characters in `fold.protect_letters` whole through every mark-stripping step of that
 profile (й, ё, ñ where they are letters). `case(locale:<tag>)` applies that locale's
 case rule (for example `tr`: I→ı, İ→i); an app without a rule for the tag skips the step.
-The validator warns on names outside
+Four further primitives cover script-specific folds that a pack
+cannot express: `ignore_joiners` (drop tatweel, ZWJ, ZWNJ), `digit_unify` (Arabic-Indic, Persian and
+other decimal digits to ASCII), `hangul_jamo` (compose conjoining/compatibility jamo typed one key at a
+time) and `pinyin_tone_numbers` (`ma3` to `mǎ`). NFC of input and removal of bidi controls are always
+on and are not named in a profile. The validator warns on names outside
 `FOLD_PRIMITIVES` in `validate.py`. Apps must treat an unknown name as no fold.
 
 ## Writing direction
@@ -163,6 +167,17 @@ Callers may pass `translit_tables=[{"script": <script id or None>, "table":
 (longest or first match, `unless_next` and `at_word_end` guards, output in
 NFC); `translit.py` is the reference interpreter. The validator checks each
 table against `schema/acorn-translit-1.schema.json` and runs its `tests`.
+
+## Titles and extras
+
+`acorn-export/1` units and lessons may carry `titles` (UI locale to title); an app picks its UI
+locale, then the primary language, then `en-US`. `extras/app-extras.json` (`acorn-app-extras/1`) holds
+optional content that is not an exercise: `glossary` (`concepts` and `sentences`, id to short meaning,
+written in `glossary_locale`; shown where a word has no picture), `grammar_notes` (`id`, `unit`, optional
+`family` and `locale`, `status`, `title`, `body`) and `readings` (`id`, `unit`, `sentences`: ids of
+sentences that the course's reading acts already carry). Every field is optional. The validator warns
+about glossary entries, notes or readings that name something the course does not have, about imageless
+words without a gloss, and about `ai-draft` status.
 
 ## Names, notices and licences (read from the disc)
 
