@@ -83,3 +83,27 @@ See also `targets/acorn-app/README.md`.
   `acorn-level/2` grammar-point links are not required for Level 1 and
   extras arrays stay empty until we have notes to put in them.
 - Keyboard resources and locale-pack roots are not emitted.
+
+## Names, notices and licences (read from the disc)
+
+A language-neutral app hard-codes no language. Each bundle carries everything
+course-specific on `manifest.json` (all of it optional, so older bundles still
+validate):
+
+- `names.display_name` and `names.native_name`, plus `names.display_names`
+  (a map keyed by BCP 47 UI locale).
+- `description`, a short localized map (also BCP 47 keys).
+- `notices`: `{id, kind, text, must_display}`. `kind` is one of `legal`,
+  `disclaimer`, `attribution`, `other`. `text` is a localized map. The app
+  **must show** every notice with `must_display: true` when the bundle is
+  installed or first opened.
+- `licences.summary` and `licences.attribution` point at files under
+  `licences/` (for example `licences/CONTENT-NOTE.txt`); `licences.files`
+  lists every file in that directory.
+
+Authors set the matching optional fields on the `acorn-language/1` file
+(`display_name`, `native_name`, `display_names`, `description`, `notices`,
+and `licences.summary` / `licences.attribution`). If `display_name` is
+omitted, `title` is used. The emitter copies them into the manifest and
+fills licence pointers from the files it wrote when the author did not
+name them.

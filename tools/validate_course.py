@@ -175,6 +175,56 @@ def check_media(base: Path, rel: str, where: str, report: Report, required: bool
         report.warn(f"{where}: file not found (generate it, or ignore if it is a build output): {rel}")
 
 
+
+_BCP47_KEY = __import__("re").compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
+_NOTICE_KINDS = ("legal", "disclaimer", "attribution", "other")
+
+
+def _check_localized(value, where: str, report: Report) -> None:
+    if not isinstance(value, dict):
+        report.err(f"{where}: must be a map of BCP 47 locale to text")
+        return
+    if not value:
+        report.err(f"{where}: needs at least one locale")
+        return
+    for key, text in value.items():
+        if not _BCP47_KEY.match(str(key) or ""):
+            report.err(f"{where}: {key!r} is not a BCP 47 locale key")
+        if not isinstance(text, str) or not text.strip():
+            report.err(f"{where}: locale {key!r} needs non-empty text")
+
+
+def check_presentation_source(data: dict, where: str, report: Report) -> None:
+    """Optional disc-label fields on an acorn-language/1 file."""
+    if data.get("display_names") is not None:
+        _check_localized(data["display_names"], f"{where}: display_names", report)
+    if data.get("description") is not None:
+        _check_localized(data["description"], f"{where}: description", report)
+    notices = data.get("notices")
+    if notices is None:
+        return
+    if not isinstance(notices, list):
+        report.err(f"{where}: notices must be an array")
+        return
+    for i, n in enumerate(notices):
+        nw = f"{where}: notices[{i}]"
+        if not isinstance(n, dict):
+            report.err(f"{nw} must be a mapping")
+            continue
+        if n.get("kind") not in _NOTICE_KINDS:
+            report.err(f"{nw}: kind must be one of {', '.join(_NOTICE_KINDS)}, got {n.get('kind')!r}")
+        if not n.get("id"):
+            report.err(f"{nw}: needs an id")
+        text = n.get("text")
+        if n.get("must_display"):
+            if not isinstance(text, dict) or not any(isinstance(v, str) and v.strip() for v in text.values()):
+                report.err(f"{nw}: a must_display notice needs text in at least one locale")
+            elif text is not None:
+                _check_localized(text, f"{nw}.text", report)
+        elif text is not None:
+            _check_localized(text, f"{nw}.text", report)
+
+
 def check_language(data: dict, path: Path, level: dict, report: Report, require_media: bool) -> None:
     where = str(path)
     if data.get("schema") != "acorn-language/1":
@@ -186,6 +236,7 @@ def check_language(data: dict, path: Path, level: dict, report: Report, require_
     if d := _dupes([s for s in speakers if s]):
         report.err(f"{where}: duplicate speaker id(s): {', '.join(d)}")
     speaker_set = set(speakers)
+    check_presentation_source(data, where, report)
 
     items = data.get("items") or {}
     if not isinstance(items, dict):

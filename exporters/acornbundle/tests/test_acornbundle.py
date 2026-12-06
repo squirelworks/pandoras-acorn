@@ -188,5 +188,98 @@ class TakeSourceTests(unittest.TestCase):
         self.assertTrue(list(v.iter_errors(worse)))
 
 
+
+
+FIXTURE = ROOT / "exporters" / "acornbundle" / "tests" / "fixtures" / "disc-labels"
+
+
+class DiscLabelTests(unittest.TestCase):
+    def test_existing_bundle_still_validates_without_new_fields(self):
+        import jsonschema
+        schema = json.loads((ROOT / "schema" / "acornbundle-manifest-1.schema.json").read_text(encoding="utf-8"))
+        minimal = {
+            "schema": "acornbundle-manifest/1",
+            "id": "sample-words-1-en-US",
+            "family": "sample-words-1",
+            "variant": "en-US",
+            "content_version": "1.0.0",
+            "schema_versions": {},
+            "hashes": {},
+        }
+        self.assertEqual(list(jsonschema.Draft202012Validator(schema).iter_errors(minimal)), [])
+
+    def test_fixture_copies_names_notices_and_licence_pointers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "disc-labels.acornbundle"
+            emit_from_paths(FIXTURE / "level.yaml", FIXTURE / "content.yaml", out)
+            # drop a licence note so the emitter can point at it
+            (out / "licences" / "CONTENT-NOTE.txt").write_text("CC BY 4.0\n", encoding="utf-8")
+            # re-emit with the same export but a licence payload
+            level, language = _load_fixture()
+            export = compile_export(level, language)
+            out = write_bundle(export, out, licences=[("CONTENT-NOTE.txt", b"CC BY 4.0\n")])
+            report = validate_bundle(out)
+            self.assertEqual(report.errors, [], report.errors)
+            manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["names"]["display_name"], "Example Tongue")
+            self.assertEqual(manifest["names"]["native_name"], "Examplish")
+            self.assertEqual(manifest["names"]["display_names"]["ja"], "サンプル語")
+            self.assertIn("disc labels and notices", manifest["description"]["en"])
+            notice = next(n for n in manifest["notices"] if n["id"] == "not-affiliated")
+            self.assertEqual(notice["kind"], "disclaimer")
+            self.assertTrue(notice["must_display"])
+            self.assertIn("not affiliated", notice["text"]["en"])
+            self.assertTrue(notice["text"]["en"].startswith("This course is not affiliated"))
+            # no franchise-specific names in the public fixture
+            blob = json.dumps(manifest, ensure_ascii=False).lower()
+            for banned in ("klingon", "tlhingan", "paramount", "cbs", "star trek", "star-trek"):
+                self.assertNotIn(banned, blob)
+            self.assertEqual(manifest["licences"]["summary"], "licences/CONTENT-NOTE.txt")
+            self.assertIn("licences/CONTENT-NOTE.txt", manifest["licences"]["files"])
+            # language schema accepts the fixture
+            import jsonschema
+            schema = json.loads((ROOT / "schema" / "language.schema.json").read_text(encoding="utf-8"))
+            doc = __import__("yaml").safe_load((FIXTURE / "content.yaml").read_text(encoding="utf-8"))
+            self.assertEqual(list(jsonschema.Draft202012Validator(schema).iter_errors(doc)), [])
+
+    def test_title_fills_display_name_when_omitted(self):
+        level, language = _docs()
+        export = compile_export(level, language)
+        self.assertEqual(export["course"]["names"]["display_name"], language["title"])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = write_bundle(export, Path(tmp) / "b.acornbundle")
+            manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["names"]["display_name"], "Everyday things")
+            self.assertNotIn("notices", manifest)
+            self.assertEqual(validate_bundle(out).errors, [])
+
+    def test_validator_flags_bad_locale_and_must_display_without_text(self):
+        level, language = _load_fixture()
+        export = compile_export(level, language)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = write_bundle(export, Path(tmp) / "bad-locale.acornbundle")
+            manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+            manifest["description"] = {"en_US": "underscore is not a BCP 47 tag"}
+            (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            errs = validate_bundle(out).errors
+            self.assertTrue(any("BCP 47" in e and "en_US" in e for e in errs), errs)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = write_bundle(export, Path(tmp) / "empty-notice.acornbundle")
+            manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+            manifest["notices"] = [{"id": "not-affiliated", "kind": "disclaimer",
+                                    "must_display": True, "text": {}}]
+            (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            errs = validate_bundle(out).errors
+            self.assertTrue(any("must_display" in e for e in errs), errs)
+
+
+def _load_fixture():
+    import yaml
+    level = yaml.safe_load((FIXTURE / "level.yaml").read_text(encoding="utf-8"))
+    language = yaml.safe_load((FIXTURE / "content.yaml").read_text(encoding="utf-8"))
+    return level, language
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import List
 
-from .emit import ROOT, SCHEMA_DIR, sha256_file
+from .emit import ROOT, SCHEMA_DIR, is_bcp47_key, NOTICE_KINDS, sha256_file
 
 
 class Report:
@@ -43,6 +43,72 @@ def _check_schema(data: dict, schema_name: str, where: str, report: Report) -> N
     for err in validator.iter_errors(data):
         loc = "/".join(str(p) for p in err.absolute_path) or "$"
         report.err(f"{where}: {loc}: {err.message}")
+
+
+
+def _check_localized(value, where: str, report: Report) -> None:
+    """A localized map must be {BCP 47: non-empty string}."""
+    if not isinstance(value, dict):
+        report.err(f"{where}: must be a map of BCP 47 locale to text")
+        return
+    if not value:
+        report.err(f"{where}: needs at least one locale")
+        return
+    for key, text in value.items():
+        if not is_bcp47_key(str(key)):
+            report.err(f"{where}: {key!r} is not a BCP 47 locale key")
+        if not isinstance(text, str) or not text.strip():
+            report.err(f"{where}: locale {key!r} needs non-empty text")
+
+
+def check_presentation(manifest: dict, root: Path, report: Report) -> None:
+    """Names, description, notices and licence pointers on the manifest."""
+    names = manifest.get("names")
+    if names is not None:
+        if not isinstance(names, dict):
+            report.err("manifest.json: names must be a mapping")
+        else:
+            if names.get("display_names") is not None:
+                _check_localized(names["display_names"], "manifest.json: names.display_names", report)
+    if manifest.get("description") is not None:
+        _check_localized(manifest["description"], "manifest.json: description", report)
+    notices = manifest.get("notices")
+    if notices is not None:
+        if not isinstance(notices, list):
+            report.err("manifest.json: notices must be an array")
+            notices = []
+        for i, n in enumerate(notices):
+            where = f"manifest.json: notices[{i}]"
+            if not isinstance(n, dict):
+                report.err(f"{where} must be a mapping")
+                continue
+            kind = n.get("kind")
+            if kind not in NOTICE_KINDS:
+                report.err(f"{where}: kind must be one of {', '.join(NOTICE_KINDS)}, got {kind!r}")
+            if not n.get("id"):
+                report.err(f"{where}: needs an id")
+            text = n.get("text")
+            if n.get("must_display"):
+                if not isinstance(text, dict) or not any(isinstance(v, str) and v.strip() for v in text.values()):
+                    report.err(f"{where}: a must_display notice needs text in at least one locale")
+                else:
+                    _check_localized(text, f"{where}.text", report)
+            elif text is not None:
+                _check_localized(text, f"{where}.text", report)
+    licences = manifest.get("licences")
+    if licences is not None:
+        if not isinstance(licences, dict):
+            report.err("manifest.json: licences must be a mapping")
+        else:
+            for key in ("summary", "attribution"):
+                rel = licences.get(key)
+                if not rel:
+                    continue
+                if not (root / rel).is_file():
+                    report.err(f"manifest.json: licences.{key} points at missing file {rel}")
+            for rel in licences.get("files") or []:
+                if not (root / rel).is_file():
+                    report.err(f"manifest.json: licences.files lists missing file {rel}")
 
 
 def validate_bundle(path: str | Path) -> Report:
@@ -106,6 +172,7 @@ def validate_bundle(path: str | Path) -> Report:
                 report.err(f"manifest lists {rel} but the file is missing")
         if "id_aliases" not in manifest:
             report.warn("manifest.json: id_aliases is missing (should be present, even if empty)")
+        check_presentation(manifest, root, report)
     if course:
         _check_schema(course, "acorn-export-1.schema.json", "content/course.json", report)
         if course.get("schema") != "acorn-export/1":

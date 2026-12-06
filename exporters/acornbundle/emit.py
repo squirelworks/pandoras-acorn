@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import json
 import os
 import shutil
@@ -37,6 +38,111 @@ def _load_doc(path: Path) -> dict:
 
 def _nfc(text: str) -> str:
     return unicodedata.normalize("NFC", text or "")
+
+
+
+# BCP 47 UI-locale keys (same shape as acorn-language/1 `language`).
+BCP47_KEY = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
+
+NOTICE_KINDS = ("legal", "disclaimer", "attribution", "other")
+_SUMMARY_NAMES = ("CONTENT-NOTE.txt", "LICENSE-CONTENT.txt", "CONTENT-LICENCE.txt")
+_ATTRIBUTION_NAMES = ("AUDIO-PROVENANCE.txt", "ATTRIBUTION.txt")
+
+
+def is_bcp47_key(tag: str) -> bool:
+    return bool(tag and BCP47_KEY.match(tag))
+
+
+def _as_localized(value, default_tag: str = "en") -> Optional[dict]:
+    """Accept a {locale: text} map, or a bare string (filed under default_tag)."""
+    if isinstance(value, str) and value.strip():
+        return {default_tag: value.strip()}
+    if isinstance(value, dict) and value:
+        return {str(k): str(v) for k, v in value.items() if str(v).strip()}
+    return None
+
+
+def presentation_from_source(language: dict) -> dict:
+    """Names, description, notices and licence pointers authored on acorn-language/1.
+
+    Missing fields are omitted so existing language files stay valid. `title` is
+    used as the default display_name when `display_name` is not set.
+    """
+    out: dict = {}
+    names: dict = {}
+    display = language.get("display_name") or language.get("title")
+    if display:
+        names["display_name"] = str(display)
+    if language.get("native_name"):
+        names["native_name"] = str(language["native_name"])
+    loc = _as_localized(language.get("display_names"))
+    if loc:
+        names["display_names"] = loc
+    if names:
+        out["names"] = names
+    desc = _as_localized(language.get("description"),
+                         default_tag=str(language.get("language") or "en"))
+    if desc:
+        out["description"] = desc
+    notices = []
+    for raw in language.get("notices") or []:
+        if not isinstance(raw, dict):
+            continue
+        text = _as_localized(raw.get("text")) or {}
+        notices.append({
+            "id": str(raw.get("id") or ""),
+            "kind": str(raw.get("kind") or "other"),
+            "text": text,
+            "must_display": bool(raw.get("must_display", False)),
+        })
+    if notices:
+        out["notices"] = notices
+    lic = language.get("licences")
+    if isinstance(lic, dict):
+        pointers = {k: str(lic[k]) for k in ("summary", "attribution") if lic.get(k)}
+        if pointers:
+            out["licences"] = pointers
+    return out
+
+
+def _licence_rel(path: str) -> str:
+    path = path.replace("\\", "/").lstrip("/")
+    if not path.startswith("licences/"):
+        path = "licences/" + path
+    return path
+
+
+def licence_pointers(licences_dir: Path, authored: Optional[dict] = None) -> dict:
+    """Pointers at files under licences/, plus the complete file list."""
+    files = []
+    if licences_dir.is_dir():
+        files = sorted(
+            f"licences/{p.name}" for p in licences_dir.iterdir()
+            if p.is_file() and not p.name.startswith(".")
+        )
+    if not files and not authored:
+        return {}
+    by_name = {Path(f).name: f for f in files}
+
+    def resolve(value: Optional[str], conventional: tuple) -> Optional[str]:
+        if value:
+            return _licence_rel(value)
+        for name in conventional:
+            if name in by_name:
+                return by_name[name]
+        return None
+
+    authored = authored or {}
+    out: dict = {}
+    summary = resolve(authored.get("summary"), _SUMMARY_NAMES)
+    attrib = resolve(authored.get("attribution"), _ATTRIBUTION_NAMES)
+    if summary:
+        out["summary"] = summary
+    if attrib:
+        out["attribution"] = attrib
+    if files:
+        out["files"] = files
+    return out
 
 
 def compile_export(level: dict, language: dict, *, texts_key: str = "text") -> dict:
@@ -156,7 +262,7 @@ def compile_export(level: dict, language: dict, *, texts_key: str = "text") -> d
             bag.update(str(tx))
     inventory[speech_script] = "".join(sorted(bag))
 
-    return {
+    export = {
         "schema": "acorn-export/1",
         "course": {
             "id": course_id,
@@ -174,6 +280,12 @@ def compile_export(level: dict, language: dict, *, texts_key: str = "text") -> d
         "inventory": inventory,
         "speakers": language.get("speakers") or [],
     }
+    # Disc labels live on the course object so write_bundle can copy them
+    # into the manifest; they are optional and existing files omit them.
+    export["course"].update(presentation_from_source(language))
+    return export
+
+
 
 
 def default_extras() -> dict:
@@ -420,6 +532,15 @@ def write_bundle(
         "hashes": dict(sorted(hashes.items())),
         "id_aliases": {},
     }
+    # The app reads names, notices and licence pointers from the disc itself.
+    for key in ("names", "description", "notices"):
+        if course.get(key):
+            manifest[key] = course[key]
+    pointers = licence_pointers(out / "licences", course.get("licences") if isinstance(course.get("licences"), dict) else None)
+    if pointers:
+        manifest["licences"] = pointers
+    # Hashes were collected before this point; licences/ files are already hashed.
+    # The manifest itself is not in hashes.
     (out / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return out

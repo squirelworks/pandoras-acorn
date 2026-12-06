@@ -19,6 +19,10 @@ need a closed-format pack.
 - An `acorn-app-extras/1` sidecar (grammar notes, readings, culture, contrasts,
   drills). Empty arrays are valid for a Level 1 vocabulary lesson.
 - `manifest.json` with SHA-256 hashes and empty `id_aliases`.
+- Course names, a short description, notices/disclaimers, and licence
+  pointers on that same manifest. The app hard-codes no language: it reads
+  `names`, `description` and `notices` from the disc, and **must show**
+  every notice with `must_display: true`.
 
 ## Open questions
 

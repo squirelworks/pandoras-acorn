@@ -64,6 +64,12 @@ unit, and so on).
 | `level` | The level file's `id` |
 | `language` | BCP-47 tag of the language being taught (`en-US`, `ja`, …) |
 | `title` | Optional title in this language |
+| `display_name` | Optional default display name the app shows (typically English). If omitted, `title` is used. |
+| `native_name` | Optional name in the language being taught |
+| `display_names` | Optional display-name map keyed by BCP 47 UI locale (`en`, `ja`, …) |
+| `description` | Optional short description, also a BCP 47 map |
+| `notices[]` | Optional `{id, kind, text, must_display}` entries. `kind` is `legal`, `disclaimer`, `attribution` or `other`. `text` is a localized map. The app must show every notice with `must_display: true`. |
+| `licences` | Optional `{summary, attribution}` pointers at licence files that will live under `licences/` in the bundle |
 | `speakers[]` | `id`, optional `name`, optional `voice` (for TTS when generating audio) |
 | `items` | Map of concept id → wording |
 | `sentences` | Optional map of sentence id → wording |
