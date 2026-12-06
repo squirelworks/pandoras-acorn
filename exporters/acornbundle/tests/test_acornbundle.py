@@ -17,8 +17,8 @@ from acornbundle.validate import validate_bundle  # noqa: E402
 
 def _docs():
     import yaml
-    level = yaml.safe_load((ROOT / "curriculum" / "sample-words-1" / "level.yaml").read_text())
-    language = yaml.safe_load((ROOT / "langs" / "en-US" / "content.yaml").read_text())
+    level = yaml.safe_load((ROOT / "curriculum" / "sample-words-1" / "level.yaml").read_text(encoding="utf-8"))
+    language = yaml.safe_load((ROOT / "langs" / "en-US" / "content.yaml").read_text(encoding="utf-8"))
     return level, language
 
 
@@ -71,17 +71,17 @@ class BundleRoundtripTests(unittest.TestCase):
             self.assertTrue((out / "runtime_profile.json").is_file())
             report = validate_bundle(out)
             self.assertEqual(report.errors, [], report.errors)
-            manifest = json.loads((out / "manifest.json").read_text())
+            manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["schema"], "acornbundle-manifest/1")
             self.assertEqual(manifest["family"], "sample-words-1")
             self.assertEqual(manifest["variant"], "en-US")
             self.assertEqual(manifest["id_aliases"], {})
             self.assertIn("content/course.json", manifest["hashes"])
             self.assertNotIn("manifest.json", manifest["hashes"])
-            extras = json.loads((out / "extras" / "app-extras.json").read_text())
+            extras = json.loads((out / "extras" / "app-extras.json").read_text(encoding="utf-8"))
             self.assertEqual(extras["schema"], "acorn-app-extras/1")
             self.assertEqual(extras["grammar_notes"], [])
-            profile = json.loads((out / "runtime_profile.json").read_text())
+            profile = json.loads((out / "runtime_profile.json").read_text(encoding="utf-8"))
             self.assertEqual(profile["normalization"]["store"], "NFC")
             self.assertEqual(profile["tokenizer"]["kind"], "whitespace")
 
@@ -94,7 +94,8 @@ class BundleRoundtripTests(unittest.TestCase):
                 out,
             )
             (out / "content" / "course.json").write_text(
-                (out / "content" / "course.json").read_text() + " ",
+                (out / "content" / "course.json").read_text(encoding="utf-8") + " ",
+                encoding="utf-8",
             )
             report = validate_bundle(out)
             self.assertTrue(any("hash mismatch" in e for e in report.errors))
@@ -122,7 +123,7 @@ class BundleRoundtripTests(unittest.TestCase):
             aud.write_bytes(wav_header)
             out = Path(tmp) / "b.acornbundle"
             write_bundle(export, out, media_files={"images/apple.png": img, "audio/apple-a.wav": aud})
-            course = json.loads((out / "content" / "course.json").read_text())
+            course = json.loads((out / "content" / "course.json").read_text(encoding="utf-8"))
             refs = []
             for u in course["units"]:
                 for les in u["lessons"]:
@@ -174,7 +175,7 @@ class TakeSourceTests(unittest.TestCase):
 
     def test_language_schema_requires_file_for_human_take(self):
         import jsonschema
-        schema = json.loads((ROOT / "schema" / "language.schema.json").read_text())
+        schema = json.loads((ROOT / "schema" / "language.schema.json").read_text(encoding="utf-8"))
         base = {"schema": "acorn-language/1", "level": "x", "language": "en",
                 "speakers": [{"id": "a"}], "items": {"apple": {"text": "apple", "audio": []}}}
         ok = json.loads(json.dumps(base)); ok["items"]["apple"]["audio"] = [
