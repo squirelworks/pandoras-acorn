@@ -86,6 +86,25 @@ class FontTests(unittest.TestCase):
             self.assertNotIn("subset", prof["font_chain"][0])
             self.assertTrue(validate_bundle(out).ok)
 
+    def test_script_without_a_disc_font_warns_with_the_characters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = write_bundle(_export(["水火"], script="hani"), Path(tmp) / "n.acornbundle")
+            report = validate_bundle(out)
+            self.assertTrue(report.ok, report.errors)
+            self.assertTrue(any("'hani' has no disc font" in w and "水火" in w for w in report.warnings), report.warnings)
+
+    def test_generic_font_covers_scripts_without_an_assignment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            font = Path(tmp) / "squares.ttf"
+            _make_font(font)
+            lic = Path(tmp) / "OFL.txt"
+            lic.write_text("test licence\n", encoding="utf-8")
+            fonts = [{"path": str(font), "family": "Acorn Test Squares", "licence_path": str(lic)}]
+            ok = write_bundle(_export(["水火"], script="hani"), Path(tmp) / "g.acornbundle", fonts=fonts)
+            self.assertFalse([w for w in validate_bundle(ok).warnings if "disc font" in w])
+            bad = write_bundle(_export(["金"], script="hani"), Path(tmp) / "g2.acornbundle", fonts=fonts)
+            self.assertTrue(any("金" in w and "Acorn Test Squares" in w for w in validate_bundle(bad).warnings))
+
 
 if __name__ == "__main__":
     unittest.main()

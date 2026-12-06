@@ -346,6 +346,7 @@ def check_keyboard(profile: dict, root: Path, report: Report, schema_versions: d
 
 def _script_texts(course: dict) -> dict:
     out: dict = {}
+    speech = (course.get("course") or {}).get("speech_script") or ""
     for unit in course.get("units") or []:
         for les in unit.get("lessons") or []:
             for acti in les.get("activities") or []:
@@ -353,6 +354,9 @@ def _script_texts(course: dict) -> dict:
                     for act in st.get("acts") or []:
                         for sid, tx in (act.get("texts") or {}).items():
                             out.setdefault(sid, set()).update(str(tx))
+                        for ans in act.get("answer_set") or []:
+                            if isinstance(ans, dict) and ans.get("text"):
+                                out.setdefault(speech, set()).update(str(ans["text"]))
     return out
 
 
@@ -388,35 +392,55 @@ def check_font_names(profile: dict, root: Path, report: Report) -> None:
 
 
 def check_font_coverage(profile: dict, course: dict, root: Path, report: Report) -> None:
-    """Fonts that name the scripts they serve must, together, cover each
-    script's text (doc 29b ML-FN-5a): no tofu for course characters."""
-    chain = [f for f in profile.get("font_chain") or [] if isinstance(f, dict) and f.get("scripts") and f.get("file")]
-    if not chain:
-        return
+    """Every character a script's text uses must be drawn by the disc's fonts
+    (doc 29b ML-FN-5a): no tofu. Fonts that name their scripts cover those scripts
+    (a gap is an error); fonts with no script list cover any script that has none
+    assigned; a script nobody covers is a warning listing the characters, since
+    the app then falls back to the device's own fonts."""
+    chain = [f for f in profile.get("font_chain") or [] if isinstance(f, dict) and f.get("file")]
     try:
         from fontTools.ttLib import TTFont  # type: ignore
     except ImportError:
         report.warn("font coverage not checked: fontTools is not installed")
         return
-    texts = _script_texts(course)
     import unicodedata
+    texts = _script_texts(course)
     covered: dict = {}
     families: dict = {}
+    generic: set = set()
+    generic_names: List[str] = []
     for f in chain:
         path = root / f["file"]
         if not path.is_file():
             continue
         try:
-            cmap = TTFont(str(path)).getBestCmap() or {}
+            cmap = TTFont(str(path), lazy=True).getBestCmap() or {}
         except Exception as exc:  # pragma: no cover
             report.err(f"{f['file']}: cannot read font: {exc}")
             continue
-        for sid in f["scripts"]:
-            covered.setdefault(sid, set()).update(cmap)
-            families.setdefault(sid, []).append(str(f.get("family")))
+        if f.get("scripts"):
+            for sid in f["scripts"]:
+                covered.setdefault(sid, set()).update(cmap)
+                families.setdefault(sid, []).append(str(f.get("family")))
+        else:
+            generic.update(cmap)
+            generic_names.append(str(f.get("family")))
+
+    def needs_glyph(ch: str) -> bool:
+        return not ch.isspace() and unicodedata.category(ch) not in ("Cc", "Cf") and ord(ch) > 0x7F
+
     for sid, cps in covered.items():
         missing = sorted(ch for ch in texts.get(sid, set())
-                         if not ch.isspace() and unicodedata.category(ch) != "Cc" and ord(ch) not in cps)
+                         if not ch.isspace() and unicodedata.category(ch) != "Cc"
+                         and ord(ch) not in cps and ord(ch) not in generic)
         if missing:
             report.err(f"fonts for script {sid!r} ({', '.join(families[sid])}) miss {len(missing)} "
                        f"character(s): {''.join(missing[:20])}")
+    for sid, chars in sorted(texts.items()):
+        if sid in covered:
+            continue
+        missing = sorted(ch for ch in chars if needs_glyph(ch) and ord(ch) not in generic)
+        if missing:
+            who = f" or the generic font(s) {', '.join(generic_names)}" if generic_names else ""
+            report.warn(f"script {sid!r} has no disc font{who} covering {len(missing)} character(s): "
+                        f"{''.join(missing[:20])}; the app will fall back to the device's fonts")

@@ -30,7 +30,7 @@ class DirectionTests(unittest.TestCase):
             out = write_bundle(_rtl_export(), Path(tmp) / "rtl.acornbundle")
             report = validate_bundle(out)
             self.assertTrue(report.ok, report.errors)
-            self.assertEqual(report.warnings, [])
+            self.assertEqual([w for w in report.warnings if "disc font" not in w], [])
             prof = json.loads((out / "runtime_profile.json").read_text(encoding="utf-8"))
             self.assertEqual(prof["direction"], "rtl")
             self.assertEqual(prof["scripts"], {"hebr": {"direction": "rtl"}, "latn": {"direction": "ltr"}})
