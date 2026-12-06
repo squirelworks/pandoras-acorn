@@ -126,7 +126,15 @@ list of named primitives (for example `strict: []`,
 An app checks the exact answer first, then each profile in order, and says which
 primitives let an answer pass. Folding is only for comparing answers and never
 changes what is shown. `fold.letters` lists characters that count as letters
-(never stripped as punctuation). The validator warns on names outside
+(never stripped as punctuation). Four primitives read tables or sets declared next to
+`profiles`: `explicit_map` and `strip_all_diacritics` use `fold.explicit_map` (letter to
+replacement, for letters with no decomposition such as đ or ł; never derived from
+decomposition), `strip_tone_marks` removes only the combining marks listed in
+`fold.tone_marks` (vowel-quality marks stay), and `protect_letters` (listed in a profile)
+keeps the characters in `fold.protect_letters` whole through every mark-stripping step of that
+profile (й, ё, ñ where they are letters). `case(locale:<tag>)` applies that locale's
+case rule (for example `tr`: I→ı, İ→i); an app without a rule for the tag skips the step.
+The validator warns on names outside
 `FOLD_PRIMITIVES` in `validate.py`. Apps must treat an unknown name as no fold.
 
 ## Writing direction

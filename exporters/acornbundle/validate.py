@@ -261,6 +261,13 @@ def check_fold(profile: dict, report: Report) -> None:
         return
     if "strict" not in profiles:
         report.warn("runtime_profile: fold.profiles has no 'strict' profile")
+    table, protect, tones = fold.get("explicit_map"), fold.get("protect_letters"), fold.get("tone_marks")
+    if table is not None and not (isinstance(table, dict) and all(isinstance(k, str) and k and isinstance(v, str) for k, v in table.items())):
+        report.err("runtime_profile: fold.explicit_map must map letters to replacement strings")
+        table = None
+    for key, val in (("protect_letters", protect), ("tone_marks", tones)):
+        if val is not None and not isinstance(val, str):
+            report.err(f"runtime_profile: fold.{key} must be a string of characters")
     for name, prims in profiles.items():
         if not isinstance(prims, list) or not all(isinstance(p, str) for p in prims):
             report.err(f"runtime_profile: fold profile {name!r} must be a list of primitive names")
@@ -268,6 +275,11 @@ def check_fold(profile: dict, report: Report) -> None:
         for p in prims:
             if not _fold_name_ok(p):
                 report.warn(f"runtime_profile: fold profile {name!r} names unknown primitive {p!r}")
+        # Primitives that need a declared table or set: without it an app can only skip them.
+        for prim, have, key in (("explicit_map", table, "explicit_map"), ("strip_tone_marks", tones, "tone_marks"),
+                                ("protect_letters", protect, "protect_letters")):
+            if prim in prims and not have:
+                report.warn(f"runtime_profile: fold profile {name!r} uses {prim} but fold.{key} is not declared")
 
 
 def _strong_direction(text: str) -> str:
