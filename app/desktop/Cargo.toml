@@ -1,0 +1,13 @@
+# Tauri 2 desktop shell (doc 28 §3.1). Loads the same web build as the PWA.
+[package]
+name = "acorn-desktop"
+version = "0.6.1"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["custom-protocol"] }

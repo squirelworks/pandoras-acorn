@@ -1,0 +1,36 @@
+[package]
+name = "acorn-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Language-neutral core of the Acorn learning app: disc (.acornbundle) verification, course resolution, answer checks and local progress."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+wasm = ["dep:wasm-bindgen"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+boon = "0.6"
+unicode-normalization = "0.1"
+wasm-bindgen = { version = "=0.2.130", optional = true }
+
+[[bin]]
+name = "acorn-verify"
+path = "src/bin/acorn-verify.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+libsqlite3-sys = { version = "0.40.0", features = ["bundled"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+sqlite-wasm-rs = { version = "0.7", features = ["wasm-bindgen"] }
