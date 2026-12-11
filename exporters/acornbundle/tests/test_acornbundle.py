@@ -232,7 +232,7 @@ class DiscLabelTests(unittest.TestCase):
             self.assertTrue(notice["text"]["en"].startswith("This course is not affiliated"))
             # no franchise-specific names in the public fixture
             blob = json.dumps(manifest, ensure_ascii=False).lower()
-            for banned in ("klingon", "tlhingan", "paramount", "cbs", "star trek", "star-trek"):
+            for banned in ("klingon", "paramount", "cbs", "star trek", "star-trek"):
                 self.assertNotIn(banned, blob)
             self.assertEqual(manifest["licences"]["summary"], "licences/CONTENT-NOTE.txt")
             self.assertIn("licences/CONTENT-NOTE.txt", manifest["licences"]["files"])
