@@ -409,6 +409,25 @@ def subset_font(src: Path, text: str, rename: Optional[str] = None) -> bytes:
     return buf.getvalue()
 
 
+# Neutral descriptions for our renamed copies (name ID 10), where the upstream text names a franchise.
+FONT_DESCRIPTIONS = {"AcornPiqad": "A simple pIqaD typeface"}
+
+
+def _set_font_description(data: bytes, ext: str, text: str) -> bytes:
+    import io
+    from fontTools.ttLib import TTFont
+    font = TTFont(io.BytesIO(data))
+    name = font["name"]
+    platforms = {(r.platformID, r.platEncID, r.langID) for r in name.names if r.nameID == 10} or {(3, 1, 0x409), (1, 0, 0)}
+    for plat, enc, lang in sorted(platforms):
+        name.setName(text, 10, plat, enc, lang)
+    buf = io.BytesIO()
+    if ext == "woff2":
+        font.flavor = "woff2"
+    font.save(buf)
+    return buf.getvalue()
+
+
 def _convert_font(src: Path, subset_text: Optional[str] = None, rename: Optional[str] = None) -> Tuple[bytes, str]:
     if subset_text:
         return subset_font(src, subset_text, rename), "woff2"
@@ -566,6 +585,8 @@ def write_bundle(
         orig_family, orig_copyright = fontlicence.family_of(orig), (orig["name"].getDebugName(0) or "")
         orig_version = orig["name"].getDebugName(5) or ""
         data, ext = _convert_font(src, subset_text, family if rfns else None)
+        if family in FONT_DESCRIPTIONS:
+            data = _set_font_description(data, ext, FONT_DESCRIPTIONS[family])
         digest = sha256_bytes(data)
         name = f"{digest}.{ext}"
         (out / "fonts" / name).write_bytes(data)
