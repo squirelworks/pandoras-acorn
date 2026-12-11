@@ -36,3 +36,6 @@ app/**/*.apk
 app/**/*.aab
 app/**/*.acornbundle.zip
 app/**/*.acornbundle.zip.*
+
+# fixtures keep their media folders (the generic media/ rule above would hide new ones)
+!app/core/tests/fixtures/**/media/
