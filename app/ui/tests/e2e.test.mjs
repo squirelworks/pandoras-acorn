@@ -9,6 +9,16 @@ import { serve } from "./serve.mjs";
 import { initSync, lesson_view, course_outline, extras_view, check_answer_ladder } from "../pkg/acorn_core.js";
 
 /** Scratch dirs made by tests; removed when the run ends. */
+/**
+ * A disc opens on its lesson list, or first on its must-display notice screen. That notice screen is headed by the
+ * course name (not "Notices"), so wait for the Lessons heading or the notice's "I have read this" button.
+ */
+async function waitForDiscOpen(page) {
+  const lessons = page.getByRole("heading", { name: "Lessons" });
+  const ack = page.getByRole("button", { name: "I have read this" });
+  await lessons.or(ack).first().waitFor();
+}
+
 const scratch = [];
 const tracked = (d) => (scratch.push(d), d);
 process.on("exit", () => scratch.forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -363,7 +373,7 @@ test("finishing a lesson creates cards; the review session plays and ends", { sk
     await page.getByRole("heading", { name: "Installed discs" }).waitFor();
     await page.goto(`${base}#/disc/${encodeURIComponent(m.id)}`);
     // no cards yet: no review box
-    await page.getByRole("heading", { name: /Lessons|Notices/ }).first().waitFor();
+    await waitForDiscOpen(page);
     if (await page.getByRole("button", { name: "I have read this" }).count()) {
       await page.getByRole("button", { name: "I have read this" }).click();
       await page.getByRole("heading", { name: "Lessons" }).waitFor();
@@ -747,7 +757,7 @@ test("levels: level 2 installs and opens without level 1; the library lists leve
     assert.ok((await page.locator(".level-group .hint").innerText()).includes(String(level1)), "the missing lower level is mentioned");
     await page.goto(`${base}#/disc/${encodeURIComponent(m.id)}`);
     const ack = page.getByRole("button", { name: "I have read this" });
-    await page.getByRole("heading", { name: /Lessons|Notices/ }).first().waitFor();
+    await waitForDiscOpen(page);
     if (await ack.count()) await ack.click();
     await page.getByRole("heading", { name: "Lessons" }).waitFor();
     assert.equal(await page.locator("[data-earlier-level]").count(), 0, "no hint without the lower level");
@@ -820,7 +830,7 @@ test("first run installs the one bundled course the normal way; it is removable 
     await page.getByRole("heading", { name: "Installed discs" }).waitFor();
     assert.equal(await page.locator("article.card").count(), 1);
     await page.goto(`${base}#/disc/${encodeURIComponent(m.id)}`);
-    await page.getByRole("heading", { name: /Lessons|Notices/ }).first().waitFor();
+    await waitForDiscOpen(page);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
@@ -862,7 +872,7 @@ test("other courses install from their zipped .acornbundle files (out-discs)", {
       assert.equal(await page.locator("article.card").count(), ++cards, `${e.file}: installed`);
       // it opens to the lesson list (or notices, then lessons)
       await page.goto(`${base}#/disc/${encodeURIComponent(e.id)}`);
-      await page.getByRole("heading", { name: /Lessons|Notices/ }).first().waitFor();
+      await waitForDiscOpen(page);
       if (await page.getByRole("button", { name: "I have read this" }).count()) {
         await page.getByRole("button", { name: "I have read this" }).click();
         await page.getByRole("heading", { name: "Lessons" }).waitFor();
@@ -1265,7 +1275,7 @@ test("lessons are never locked: any lesson starts, 'Recommended next' marks the 
     await page.locator("article.card").waitFor();
     await page.goto(`${base}#/disc/${encodeURIComponent(m.id)}`);
     const ack = page.getByRole("button", { name: "I have read this" });
-    await page.getByRole("heading", { name: /Lessons|Notices/ }).first().waitFor();
+    await waitForDiscOpen(page);
     if (await ack.count()) await ack.click();
     await page.getByRole("heading", { name: "Lessons" }).waitFor();
     const rows = page.locator(".lesson-row");
