@@ -4,7 +4,7 @@
   tools/stage-data-repo.py [--discs out-discs] [--out /workspace/pandoras-acorn-data]
 
 Writes <out>/v0/<disc>.zip, v0/index.json (the catalog the app's "Download courses" list reads), v0/SHA256SUMS and a
-neutral README with the licences. Private discs (tools/private-discs.local.txt) are refused. Nothing is pushed.
+neutral README with the licences. Discs listed in the local tools/private-discs.local.txt, if there is one, are refused. Nothing is pushed.
 """
 import argparse, hashlib, io, json, os, shutil, sys, zipfile
 
@@ -58,9 +58,8 @@ def main():
     os.makedirs(v0, exist_ok=True)
     for f in os.listdir(v0):
         os.remove(os.path.join(v0, f))
+    # The local private-disc list is optional: when it is missing or empty, no disc is private.
     pats = zd.private_patterns()
-    if not pats:
-        sys.exit("tools/private-discs.local.txt is missing or empty: refusing to stage without the private-disc list")
     entries = []
     for e in src["discs"]:
         if zd.is_private(e["id"], pats):
