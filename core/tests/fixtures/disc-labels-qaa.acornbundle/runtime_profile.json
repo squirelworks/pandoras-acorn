@@ -1,0 +1,23 @@
+{
+  "schema": "runtime-profile/1",
+  "lang_key": "qaa",
+  "bcp47": "qaa",
+  "normalization": {
+    "store": "NFC"
+  },
+  "fold": {
+    "profiles": {
+      "strict": [],
+      "loose": [
+        "case(simple)"
+      ]
+    }
+  },
+  "tokenizer": {
+    "kind": "whitespace"
+  },
+  "font_chain": [],
+  "g2p": null,
+  "keyboard": {},
+  "vectors": {}
+}

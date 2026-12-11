@@ -1,0 +1,264 @@
+{
+ "source": "py-fsrs 6.3.4 (MIT), default parameters, desired_retention 0.9, no learning steps, no fuzz",
+ "parameters": [
+  0.212,
+  1.2931,
+  2.3065,
+  8.2956,
+  6.4133,
+  0.8334,
+  3.0194,
+  0.001,
+  1.8722,
+  0.1666,
+  0.796,
+  1.4835,
+  0.0614,
+  0.2629,
+  1.6483,
+  0.6014,
+  1.8729,
+  0.5425,
+  0.0912,
+  0.0658,
+  0.1542
+ ],
+ "sequences": {
+  "good_run": [
+   {
+    "at_ms": 1796601600000,
+    "rating": 3,
+    "stability": 2.3065,
+    "difficulty": 2.118103970459016,
+    "due_ms": 1796774400000,
+    "retrievability_after": 0.9094932559773545
+   },
+   {
+    "at_ms": 1796688000000,
+    "rating": 3,
+    "stability": 7.31530074407728,
+    "difficulty": 2.111214235785395,
+    "due_ms": 1797292800000,
+    "retrievability_after": 0.9029981645406641
+   },
+   {
+    "at_ms": 1796947200000,
+    "rating": 3,
+    "stability": 19.833473465759585,
+    "difficulty": 2.1043313908464483,
+    "due_ms": 1798675200000,
+    "retrievability_after": 0.8994245467056259
+   },
+   {
+    "at_ms": 1797465600000,
+    "rating": 3,
+    "stability": 41.97276087763023,
+    "difficulty": 2.0974554287524403,
+    "due_ms": 1801094400000,
+    "retrievability_after": 0.8999554230484931
+   },
+   {
+    "at_ms": 1798761600000,
+    "rating": 3,
+    "stability": 89.79782325901625,
+    "difficulty": 2.0905863426205262,
+    "due_ms": 1806537600000,
+    "retrievability_after": 0.8998454206518872
+   }
+  ],
+  "lapse": [
+   {
+    "at_ms": 1796601600000,
+    "rating": 3,
+    "stability": 2.3065,
+    "difficulty": 2.118103970459016,
+    "due_ms": 1796774400000,
+    "retrievability_after": 0.9094932559773545
+   },
+   {
+    "at_ms": 1796688000000,
+    "rating": 3,
+    "stability": 7.31530074407728,
+    "difficulty": 2.111214235785395,
+    "due_ms": 1797292800000,
+    "retrievability_after": 0.9029981645406641
+   },
+   {
+    "at_ms": 1796860800000,
+    "rating": 1,
+    "stability": 1.1203408181996688,
+    "difficulty": 7.392238132342694,
+    "due_ms": 1796947200000,
+    "retrievability_after": 0.9076149999313223
+   },
+   {
+    "at_ms": 1796947200000,
+    "rating": 3,
+    "stability": 3.088378798772452,
+    "difficulty": 7.38007426350719,
+    "due_ms": 1797206400000,
+    "retrievability_after": 0.9019822349953605
+   },
+   {
+    "at_ms": 1797292800000,
+    "rating": 2,
+    "stability": 6.6796503041248325,
+    "difficulty": 8.24599957687359,
+    "due_ms": 1797897600000,
+    "retrievability_after": 0.8967495362708281
+   },
+   {
+    "at_ms": 1797897600000,
+    "rating": 4,
+    "stability": 20.665489831338494,
+    "difficulty": 7.6451227411813,
+    "due_ms": 1799712000000,
+    "retrievability_after": 0.8988930513941384
+   }
+  ],
+  "same_day": [
+   {
+    "at_ms": 1796601600000,
+    "rating": 3,
+    "stability": 2.3065,
+    "difficulty": 2.118103970459016,
+    "due_ms": 1796774400000,
+    "retrievability_after": 0.9094932559773545
+   },
+   {
+    "at_ms": 1796608800000,
+    "rating": 3,
+    "stability": 2.3065,
+    "difficulty": 2.111214235785395,
+    "due_ms": 1796781600000,
+    "retrievability_after": 0.9094932559773545
+   },
+   {
+    "at_ms": 1796619600000,
+    "rating": 1,
+    "stability": 0.7750839828558984,
+    "difficulty": 7.392238132342694,
+    "due_ms": 1796706000000,
+    "retrievability_after": 0.8815635452138992
+   },
+   {
+    "at_ms": 1796695200000,
+    "rating": 3,
+    "stability": 0.8281648000472626,
+    "difficulty": 7.38007426350719,
+    "due_ms": 1796781600000,
+    "retrievability_after": 0.8865325230109102
+   },
+   {
+    "at_ms": 1796709600000,
+    "rating": 4,
+    "stability": 1.5156418705173513,
+    "difficulty": 6.489845540207452,
+    "due_ms": 1796882400000,
+    "retrievability_after": 0.8798467691459531
+   }
+  ],
+  "hard_easy": [
+   {
+    "at_ms": 1796601600000,
+    "rating": 2,
+    "stability": 1.2931,
+    "difficulty": 5.112170705601056,
+    "due_ms": 1796688000000,
+    "retrievability_after": 0.9166697187203525
+   },
+   {
+    "at_ms": 1796688000000,
+    "rating": 2,
+    "stability": 3.2494117658571677,
+    "difficulty": 6.7404595108297,
+    "due_ms": 1796947200000,
+    "retrievability_after": 0.9053921242774386
+   },
+   {
+    "at_ms": 1796860800000,
+    "rating": 4,
+    "stability": 11.211687154755696,
+    "difficulty": 5.636501343232619,
+    "due_ms": 1797811200000,
+    "retrievability_after": 0.901304190068198
+   },
+   {
+    "at_ms": 1797638400000,
+    "rating": 2,
+    "stability": 22.300761017670677,
+    "difficulty": 7.088534621897246,
+    "due_ms": 1799539200000,
+    "retrievability_after": 0.9009301335006121
+   },
+   {
+    "at_ms": 1798329600000,
+    "rating": 3,
+    "stability": 34.746016378237336,
+    "difficulty": 7.076674456572187,
+    "due_ms": 1801353600000,
+    "retrievability_after": 0.8994988583873041
+   }
+  ],
+  "again_first": [
+   {
+    "at_ms": 1796601600000,
+    "rating": 1,
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "due_ms": 1796688000000,
+    "retrievability_after": 0.7661957302284143
+   },
+   {
+    "at_ms": 1796605200000,
+    "rating": 1,
+    "stability": 0.08335671711031604,
+    "difficulty": 8.806304468856837,
+    "due_ms": 1796691600000,
+    "retrievability_after": 0.6752635759821058
+   },
+   {
+    "at_ms": 1796688000000,
+    "rating": 3,
+    "stability": 0.10314065007785231,
+    "difficulty": 8.792726533684817,
+    "due_ms": 1796774400000,
+    "retrievability_after": 0.6958266544079361
+   },
+   {
+    "at_ms": 1796860800000,
+    "rating": 3,
+    "stability": 0.8433549877776628,
+    "difficulty": 8.77916217644797,
+    "due_ms": 1796947200000,
+    "retrievability_after": 0.8878748166710867
+   }
+  ],
+  "easy_first": [
+   {
+    "at_ms": 1796601600000,
+    "rating": 4,
+    "stability": 8.2956,
+    "difficulty": 1.0,
+    "due_ms": 1797292800000,
+    "retrievability_after": 0.9024733005284542
+   },
+   {
+    "at_ms": 1797120000000,
+    "rating": 4,
+    "stability": 54.58115434725919,
+    "difficulty": 1.0,
+    "due_ms": 1801872000000,
+    "retrievability_after": 0.8994739511935381
+   },
+   {
+    "at_ms": 1799193600000,
+    "rating": 4,
+    "stability": 203.86950593130484,
+    "difficulty": 1.0,
+    "due_ms": 1816819200000,
+    "retrievability_after": 0.8999560332468288
+   }
+  ]
+ }
+}

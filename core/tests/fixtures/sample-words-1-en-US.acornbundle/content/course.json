@@ -1,0 +1,344 @@
+{
+  "schema": "acorn-export/1",
+  "course": {
+    "id": "sample-words-1-en-US",
+    "lang_key": "en",
+    "bcp47": "en-US",
+    "variant_id": "en-US",
+    "title": "Everyday things",
+    "level": 1,
+    "level_id": "sample-words-1",
+    "speech_script": "default",
+    "review_status": "",
+    "names": {
+      "display_name": "Everyday things"
+    }
+  },
+  "scripts": [
+    {
+      "id": "default"
+    }
+  ],
+  "units": [
+    {
+      "id": "things",
+      "lessons": [
+        {
+          "id": "first-words",
+          "activities": [
+            {
+              "id": "meet-the-words",
+              "type": "vocab",
+              "steps": [
+                {
+                  "id": "see",
+                  "acts": [
+                    {
+                      "id": "act-given-1",
+                      "usage": "given",
+                      "ref": "apple",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "default": "an apple"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "an"
+                        },
+                        {
+                          "surface": "apple"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "an apple",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": "media/28cbb4866566a991153fbf77e6f29394ceb68b00bc31291d19cfbc8a49625dd6.webp",
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-given-2",
+                      "usage": "given",
+                      "ref": "sun",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "default": "the sun"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "the"
+                        },
+                        {
+                          "surface": "sun"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "the sun",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": "media/be9cee8fdefe6fea90f6e3a94bd379b235ce547839463584ca52853ac6a0e63f.webp",
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-challenge-3",
+                      "usage": "challenge",
+                      "ref": "apple",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "default": "an apple"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "an"
+                        },
+                        {
+                          "surface": "apple"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "an apple",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": "media/28cbb4866566a991153fbf77e6f29394ceb68b00bc31291d19cfbc8a49625dd6.webp",
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-challenge-4",
+                      "usage": "challenge",
+                      "ref": "sun",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "default": "the sun"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "the"
+                        },
+                        {
+                          "surface": "sun"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "the sun",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": "media/be9cee8fdefe6fea90f6e3a94bd379b235ce547839463584ca52853ac6a0e63f.webp",
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-challenge-5",
+                      "usage": "challenge",
+                      "ref": "tree",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "default": "a tree"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "a"
+                        },
+                        {
+                          "surface": "tree"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "a tree",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": "media/d66c3968c72563f29b7812fafaedf80e8b4d5566b99100c6f397988a5fa884d0.webp",
+                      "pronunciation": null
+                    }
+                  ]
+                },
+                {
+                  "id": "more",
+                  "acts": [
+                    {
+                      "id": "act-challenge-1",
+                      "usage": "challenge",
+                      "ref": "house",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "default": "a house"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "a"
+                        },
+                        {
+                          "surface": "house"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "a house",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": "media/388084c3e326d04d5eb64f9aebe222f0f016411108f29145ef8ac1bdad574431.webp",
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-challenge-2",
+                      "usage": "challenge",
+                      "ref": "fish",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "default": "a fish"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "a"
+                        },
+                        {
+                          "surface": "fish"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "a fish",
+                          "kind": "canonical"
+                        },
+                        {
+                          "text": "fish",
+                          "kind": "form"
+                        }
+                      ],
+                      "audio": [],
+                      "image": "media/2d3b055a2aa9735b8affe13aa51511b92db728ade1729763ed81f29f64f7813c.webp",
+                      "pronunciation": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "say-the-words",
+              "type": "speaking",
+              "steps": [
+                {
+                  "id": "speak",
+                  "acts": [
+                    {
+                      "id": "act-challenge-1",
+                      "usage": "challenge",
+                      "ref": "apple",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "default": "an apple"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "an"
+                        },
+                        {
+                          "surface": "apple"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "an apple",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": "media/28cbb4866566a991153fbf77e6f29394ceb68b00bc31291d19cfbc8a49625dd6.webp",
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-challenge-2",
+                      "usage": "challenge",
+                      "ref": "house",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "default": "a house"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "a"
+                        },
+                        {
+                          "surface": "house"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "a house",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": "media/388084c3e326d04d5eb64f9aebe222f0f016411108f29145ef8ac1bdad574431.webp",
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-challenge-3",
+                      "usage": "challenge",
+                      "ref": "fish",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "default": "a fish"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "a"
+                        },
+                        {
+                          "surface": "fish"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "a fish",
+                          "kind": "canonical"
+                        },
+                        {
+                          "text": "fish",
+                          "kind": "form"
+                        }
+                      ],
+                      "audio": [],
+                      "image": "media/2d3b055a2aa9735b8affe13aa51511b92db728ade1729763ed81f29f64f7813c.webp",
+                      "pronunciation": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "default": " aefhilnoprstu"
+  },
+  "speakers": [
+    {
+      "id": "a",
+      "name": "A",
+      "voice": "en-us+m3"
+    },
+    {
+      "id": "b",
+      "name": "B",
+      "voice": "en-us+f3"
+    }
+  ]
+}

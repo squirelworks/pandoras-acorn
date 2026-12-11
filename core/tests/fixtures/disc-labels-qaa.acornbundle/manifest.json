@@ -1,0 +1,42 @@
+{
+  "schema": "acornbundle-manifest/1",
+  "id": "disc-labels-qaa",
+  "family": "disc-labels",
+  "variant": "qaa",
+  "content_version": "1.0.0",
+  "schema_versions": {
+    "acorn-export": "1",
+    "acorn-app-extras": "1",
+    "runtime-profile": "1",
+    "acornbundle-manifest": "1"
+  },
+  "hashes": {
+    "content/course.json": "b4b9fe7f5e2868ec71b56dfcc7c40b1b63c8267ba0aedcee2c94c6cc6741f554",
+    "extras/app-extras.json": "6aab18f50ce3c73a354e7d714d70170788c1429957385b03e7dea7628fbb5cbd",
+    "runtime_profile.json": "84107cd6bc23b76f02edf7077d1fc69db1abcb7eb81dc8d7f2ec65cd9c27a736"
+  },
+  "id_aliases": {},
+  "names": {
+    "display_name": "Example Tongue",
+    "native_name": "Examplish",
+    "display_names": {
+      "en": "Example Tongue",
+      "ja": "サンプル語"
+    }
+  },
+  "description": {
+    "en": "A short sample course used to test disc labels and notices.",
+    "ja": "ディスクの表示名と注意書きを試すための短い見本講座です。"
+  },
+  "notices": [
+    {
+      "id": "not-affiliated",
+      "kind": "disclaimer",
+      "text": {
+        "en": "This course is not affiliated with or endorsed by the rights holders of any trademark or franchise.",
+        "ja": "本講座は、いかなる商標またはフランチャイズの権利者とも提携しておらず、その支持も受けていません。"
+      },
+      "must_display": true
+    }
+  ]
+}

@@ -1,0 +1,762 @@
+{
+  "course": {
+    "id": "first-words-1-la-x-classic",
+    "bcp47": "la-x-classic",
+    "level": 1,
+    "level_id": "first-words-1",
+    "speech_script": "latin"
+  },
+  "units": [
+    {
+      "id": "hello",
+      "lessons": [
+        {
+          "id": "hello-w1",
+          "activities": [
+            {
+              "id": "hello-w1.meet",
+              "type": "vocab",
+              "steps": [
+                {
+                  "id": "hello-w1.meet.m1",
+                  "acts": [
+                    {
+                      "image_alt": "hello",
+                      "id": "hello-w1.meet.m1.act-given-1",
+                      "usage": "given",
+                      "ref": "hello",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "salvē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "salvē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈsalweː"
+                      }
+                    },
+                    {
+                      "id": "hello-w1.meet.m1.act-given-2",
+                      "usage": "given",
+                      "ref": "goodbye",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "valē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "valē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈwaleː"
+                      }
+                    },
+                    {
+                      "image_alt": "I",
+                      "id": "hello-w1.meet.m1.act-given-3",
+                      "usage": "given",
+                      "ref": "i",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ego"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ego",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɛɡɔ"
+                      }
+                    },
+                    {
+                      "image_alt": "hello",
+                      "id": "hello-w1.meet.m1.act-challenge-4",
+                      "usage": "challenge",
+                      "ref": "hello",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "salvē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "salvē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈsalweː"
+                      }
+                    },
+                    {
+                      "id": "hello-w1.meet.m1.act-challenge-5",
+                      "usage": "challenge",
+                      "ref": "goodbye",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "valē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "valē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈwaleː"
+                      }
+                    },
+                    {
+                      "image_alt": "I",
+                      "id": "hello-w1.meet.m1.act-challenge-6",
+                      "usage": "challenge",
+                      "ref": "i",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ego"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ego",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɛɡɔ"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "hello-w1.meet.m2",
+                  "acts": [
+                    {
+                      "id": "hello-w1.meet.m2.act-given-1",
+                      "usage": "given",
+                      "ref": "you",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "tū"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "tū",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈtuː"
+                      }
+                    },
+                    {
+                      "image_alt": "yes",
+                      "id": "hello-w1.meet.m2.act-given-2",
+                      "usage": "given",
+                      "ref": "answer-yes",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ita"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ita",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɪta"
+                      }
+                    },
+                    {
+                      "image_alt": "not",
+                      "id": "hello-w1.meet.m2.act-given-3",
+                      "usage": "given",
+                      "ref": "not",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "nōn"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "nōn",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈnoːn"
+                      }
+                    },
+                    {
+                      "id": "hello-w1.meet.m2.act-challenge-4",
+                      "usage": "challenge",
+                      "ref": "you",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "tū"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "tū",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈtuː"
+                      }
+                    },
+                    {
+                      "image_alt": "yes",
+                      "id": "hello-w1.meet.m2.act-challenge-5",
+                      "usage": "challenge",
+                      "ref": "answer-yes",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ita"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ita",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɪta"
+                      }
+                    },
+                    {
+                      "image_alt": "not",
+                      "id": "hello-w1.meet.m2.act-challenge-6",
+                      "usage": "challenge",
+                      "ref": "not",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "nōn"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "nōn",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈnoːn"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "hello-w1.meet.m3",
+                  "acts": [
+                    {
+                      "image_alt": "hello",
+                      "id": "hello-w1.meet.m3.act-challenge-1",
+                      "usage": "challenge",
+                      "ref": "hello",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "salvē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "salvē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈsalweː"
+                      }
+                    },
+                    {
+                      "id": "hello-w1.meet.m3.act-challenge-2",
+                      "usage": "challenge",
+                      "ref": "goodbye",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "valē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "valē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈwaleː"
+                      }
+                    },
+                    {
+                      "image_alt": "I",
+                      "id": "hello-w1.meet.m3.act-challenge-3",
+                      "usage": "challenge",
+                      "ref": "i",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ego"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ego",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɛɡɔ"
+                      }
+                    },
+                    {
+                      "id": "hello-w1.meet.m3.act-challenge-4",
+                      "usage": "challenge",
+                      "ref": "you",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "tū"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "tū",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈtuː"
+                      }
+                    },
+                    {
+                      "image_alt": "yes",
+                      "id": "hello-w1.meet.m3.act-challenge-5",
+                      "usage": "challenge",
+                      "ref": "answer-yes",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ita"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ita",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɪta"
+                      }
+                    },
+                    {
+                      "image_alt": "not",
+                      "id": "hello-w1.meet.m3.act-challenge-6",
+                      "usage": "challenge",
+                      "ref": "not",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "nōn"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "nōn",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈnoːn"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "hello-w1.listen",
+              "type": "listening",
+              "steps": [
+                {
+                  "id": "hello-w1.listen.l1",
+                  "acts": [
+                    {
+                      "image_alt": "hello",
+                      "id": "hello-w1.listen.l1.act-challenge-1",
+                      "usage": "challenge",
+                      "ref": "hello",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "salvē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "salvē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈsalweː"
+                      }
+                    },
+                    {
+                      "id": "hello-w1.listen.l1.act-challenge-2",
+                      "usage": "challenge",
+                      "ref": "goodbye",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "valē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "valē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈwaleː"
+                      }
+                    },
+                    {
+                      "image_alt": "I",
+                      "id": "hello-w1.listen.l1.act-challenge-3",
+                      "usage": "challenge",
+                      "ref": "i",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ego"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ego",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɛɡɔ"
+                      }
+                    },
+                    {
+                      "id": "hello-w1.listen.l1.act-challenge-4",
+                      "usage": "challenge",
+                      "ref": "you",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "tū"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "tū",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈtuː"
+                      }
+                    },
+                    {
+                      "image_alt": "yes",
+                      "id": "hello-w1.listen.l1.act-challenge-5",
+                      "usage": "challenge",
+                      "ref": "answer-yes",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ita"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ita",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɪta"
+                      }
+                    },
+                    {
+                      "image_alt": "not",
+                      "id": "hello-w1.listen.l1.act-challenge-6",
+                      "usage": "challenge",
+                      "ref": "not",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "nōn"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "nōn",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈnoːn"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "hello-w1.type",
+              "type": "writing",
+              "steps": [
+                {
+                  "id": "hello-w1.type.t1",
+                  "acts": [
+                    {
+                      "image_alt": "hello",
+                      "id": "hello-w1.type.t1.act-challenge-1",
+                      "usage": "challenge",
+                      "ref": "hello",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "salvē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "salvē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈsalweː"
+                      }
+                    },
+                    {
+                      "id": "hello-w1.type.t1.act-challenge-2",
+                      "usage": "challenge",
+                      "ref": "goodbye",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "valē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "valē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈwaleː"
+                      }
+                    },
+                    {
+                      "image_alt": "I",
+                      "id": "hello-w1.type.t1.act-challenge-3",
+                      "usage": "challenge",
+                      "ref": "i",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ego"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ego",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɛɡɔ"
+                      }
+                    },
+                    {
+                      "id": "hello-w1.type.t1.act-challenge-4",
+                      "usage": "challenge",
+                      "ref": "you",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "tū"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "tū",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈtuː"
+                      }
+                    },
+                    {
+                      "image_alt": "yes",
+                      "id": "hello-w1.type.t1.act-challenge-5",
+                      "usage": "challenge",
+                      "ref": "answer-yes",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ita"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ita",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɪta"
+                      }
+                    },
+                    {
+                      "image_alt": "not",
+                      "id": "hello-w1.type.t1.act-challenge-6",
+                      "usage": "challenge",
+                      "ref": "not",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "nōn"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "nōn",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈnoːn"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "hello-w1.say",
+              "type": "pronunciation",
+              "steps": [
+                {
+                  "id": "hello-w1.say.p1",
+                  "acts": [
+                    {
+                      "image_alt": "hello",
+                      "id": "hello-w1.say.p1.act-challenge-1",
+                      "usage": "challenge",
+                      "ref": "hello",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "salvē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "salvē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈsalweː"
+                      }
+                    },
+                    {
+                      "id": "hello-w1.say.p1.act-challenge-2",
+                      "usage": "challenge",
+                      "ref": "goodbye",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "valē"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "valē",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈwaleː"
+                      }
+                    },
+                    {
+                      "image_alt": "I",
+                      "id": "hello-w1.say.p1.act-challenge-3",
+                      "usage": "challenge",
+                      "ref": "i",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ego"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ego",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɛɡɔ"
+                      }
+                    },
+                    {
+                      "id": "hello-w1.say.p1.act-challenge-4",
+                      "usage": "challenge",
+                      "ref": "you",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "tū"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "tū",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈtuː"
+                      }
+                    },
+                    {
+                      "image_alt": "yes",
+                      "id": "hello-w1.say.p1.act-challenge-5",
+                      "usage": "challenge",
+                      "ref": "answer-yes",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "ita"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "ita",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈɪta"
+                      }
+                    },
+                    {
+                      "image_alt": "not",
+                      "id": "hello-w1.say.p1.act-challenge-6",
+                      "usage": "challenge",
+                      "ref": "not",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "latin": "nōn"
+                      },
+                      "answer_set": [
+                        {
+                          "text": "nōn",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "pronunciation": {
+                        "ipa": "ˈnoːn"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "titles": {
+            "de-DE": "Hallo: Wörter 1",
+            "en-US": "Hello: Words 1",
+            "es-419": "Hola: Palabras 1",
+            "fr-FR": "Bonjour: Mots 1",
+            "it-IT": "Ciao: Parole 1",
+            "ja-JP": "こんにちは: 単語 1",
+            "ko-KR": "안녕하세요: 단어 1",
+            "zh-CN": "你好: 词汇 1"
+          }
+        }
+      ]
+    }
+  ],
+  "scripts": [
+    {
+      "id": "latin"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+target/
+node_modules/
+ui/dist/
+ui/pkg/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/web/
+android/app/src/main/assets/tray/
+/out-apk/
+*.apk
+!tray/README.md
+tray/*.acornbundle/
+/out-desktop/
+desktop/gen/
+/desktop/target-win/
+/out-discs/
+/out-private/
+/out-release/
+tools/__pycache__/
+# the local list of private disc ids; never committed
+tools/private-discs.local.txt
