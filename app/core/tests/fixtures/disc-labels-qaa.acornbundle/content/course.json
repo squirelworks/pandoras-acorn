@@ -1,0 +1,97 @@
+{
+  "schema": "acorn-export/1",
+  "course": {
+    "id": "disc-labels-qaa",
+    "lang_key": "qaa",
+    "bcp47": "qaa",
+    "variant_id": "qaa",
+    "title": "Example Tongue",
+    "level": 1,
+    "level_id": "disc-labels",
+    "speech_script": "default",
+    "review_status": "",
+    "names": {
+      "display_name": "Example Tongue",
+      "native_name": "Examplish",
+      "display_names": {
+        "en": "Example Tongue",
+        "ja": "サンプル語"
+      }
+    },
+    "description": {
+      "en": "A short sample course used to test disc labels and notices.",
+      "ja": "ディスクの表示名と注意書きを試すための短い見本講座です。"
+    },
+    "notices": [
+      {
+        "id": "not-affiliated",
+        "kind": "disclaimer",
+        "text": {
+          "en": "This course is not affiliated with or endorsed by the rights holders of any trademark or franchise.",
+          "ja": "本講座は、いかなる商標またはフランチャイズの権利者とも提携しておらず、その支持も受けていません。"
+        },
+        "must_display": true
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "id": "default"
+    }
+  ],
+  "units": [
+    {
+      "id": "u",
+      "lessons": [
+        {
+          "id": "l",
+          "activities": [
+            {
+              "id": "vocab1",
+              "type": "vocab",
+              "steps": [
+                {
+                  "id": "see",
+                  "acts": [
+                    {
+                      "id": "act-given-1",
+                      "usage": "given",
+                      "ref": "hello",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "default": "hello"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "hello"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "hello",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": null,
+                      "pronunciation": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "default": "ehlo"
+  },
+  "speakers": [
+    {
+      "id": "a",
+      "name": "A"
+    }
+  ]
+}

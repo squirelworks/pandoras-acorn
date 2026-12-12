@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://squirelworks.example/schema/acorn-app-extras-1",
+  "title": "acorn-app-extras/1",
+  "description": "Optional sibling of acorn-export/1: grammar notes, readings, culture, contrasts, drills.",
+  "type": "object",
+  "required": [
+    "schema"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acorn-app-extras/1"
+    },
+    "grammar_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "body"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit id the note belongs to."
+          },
+          "family": {
+            "type": "string",
+            "description": "Language family key (lang_key) the note is for; absent: every course."
+          },
+          "locale": {
+            "type": "string",
+            "description": "BCP 47 UI locale of title and body."
+          },
+          "status": {
+            "enum": [
+              "ai-draft",
+              "human-draft",
+              "reviewed"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "sentences"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ai-draft",
+              "human-draft",
+              "reviewed"
+            ]
+          },
+          "sentences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Sentence ids, in reading order; their texts and audio come from the course acts."
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "culture_notes": {
+      "type": "array"
+    },
+    "contrast_sets": {
+      "type": "array"
+    },
+    "drill_specs": {
+      "type": "array"
+    },
+    "scansion": {
+      "type": "array"
+    },
+    "curriculum": {
+      "type": "string",
+      "description": "Curriculum (level) id these extras were written for."
+    },
+    "glossary_locale": {
+      "type": "string",
+      "description": "BCP 47 UI locale the glossary glosses are written in."
+    },
+    "glossary": {
+      "type": "object",
+      "description": "Short meanings for words and sentences, shown where a word has no picture.",
+      "properties": {
+        "concepts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "concept id -> gloss"
+        },
+        "sentences": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "sentence id -> gloss"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

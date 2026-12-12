@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://squirelworks.example/schema/acorn-translit-1",
+  "title": "acorn-translit/1",
+  "description": "Declarative transliteration-input table: typed sequences in one script become text in another. Interpreted by the app core; no per-scheme code. Outputs are literal text and are normalized to NFC after conversion.",
+  "type": "object",
+  "required": ["schema", "id", "from_script", "to_script", "rules"],
+  "properties": {
+    "schema": { "const": "acorn-translit/1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "label": { "$ref": "#/$defs/localized_text" },
+    "from_script": { "type": "string", "minLength": 1, "description": "Script typed by the learner (ISO 15924 code or the course's script id)." },
+    "to_script": { "type": "string", "minLength": 1, "description": "Script the table produces." },
+    "case_sensitive": { "type": "boolean", "default": true },
+    "match": { "enum": ["longest", "first"], "default": "longest" },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["in", "out"],
+        "properties": {
+          "in": { "type": "string", "minLength": 1 },
+          "out": { "type": "string" },
+          "unless_next": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "at_word_end": { "type": "boolean", "description": "Rule applies only when the next character is not a letter or mark (or at the end)." }
+        },
+        "additionalProperties": false
+      }
+    },
+    "inverse": { "type": ["string", "null"], "description": "Id of the inverse table, or null if there is none." },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["in", "out"],
+        "properties": { "in": { "type": "string" }, "out": { "type": "string" } },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "localized_text": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    }
+  }
+}
