@@ -12,6 +12,14 @@ JSON Schema:
 
 - [`level.schema.json`](level.schema.json) — `schema: acorn-level/1`
 - [`language.schema.json`](language.schema.json) — `schema: acorn-language/1`
+- [`acorn-export-1.schema.json`](acorn-export-1.schema.json) — `schema: acorn-export/1` (resolved acts)
+- [`acorn-app-extras-1.schema.json`](acorn-app-extras-1.schema.json) — `schema: acorn-app-extras/1`
+- [`runtime-profile-1.schema.json`](runtime-profile-1.schema.json) — `schema: runtime-profile/1`
+- [`acornbundle-manifest-1.schema.json`](acornbundle-manifest-1.schema.json) — `schema: acornbundle-manifest/1`
+- [`acorn-translit-1.schema.json`](acorn-translit-1.schema.json) — `schema: acorn-translit/1` (transliteration-input tables)
+
+The last five describe the app-neutral `.acornbundle` written by
+[`exporters/acornbundle/`](../exporters/acornbundle/).
 
 Validate with:
 
@@ -57,6 +65,12 @@ unit, and so on).
 | `level` | The level file's `id` |
 | `language` | BCP-47 tag of the language being taught (`en-US`, `ja`, …) |
 | `title` | Optional title in this language |
+| `display_name` | Optional default display name the app shows (typically English). If omitted, `title` is used. |
+| `native_name` | Optional name in the language being taught |
+| `display_names` | Optional display-name map keyed by BCP 47 UI locale (`en`, `ja`, …) |
+| `description` | Optional short description, also a BCP 47 map |
+| `notices[]` | Optional `{id, kind, text, must_display}` entries. `kind` is `legal`, `disclaimer`, `attribution` or `other`. `text` is a localized map. The app must show every notice with `must_display: true`. |
+| `licences` | Optional `{summary, attribution}` pointers at licence files that will live under `licences/` in the bundle |
 | `speakers[]` | `id`, optional `name`, optional `voice` (for TTS when generating audio) |
 | `items` | Map of concept id → wording |
 | `sentences` | Optional map of sentence id → wording |
@@ -69,6 +83,14 @@ An audio take: `speaker` (a speaker id), optional `file` (path relative to
 this file), optional `pace` (a free-form label for this take's speaking pace,
 for example a slower reading). There is no fixed set of paces. Files may be
 listed before they have been generated.
+
+`source` says where a take comes from: `synthetic` (default; a build tool renders
+it from the phonetic data, so `file` is optional) or `human` (a supplied recording
+that replaces the synthetic take). A human take needs a `file`, should carry
+`licence` and `attribution` (shown wherever the recording ships), and a phrase of
+more than one word should carry an `alignment` (`[{text, start_ms, end_ms}]` in the
+recording's own timeline). Exporters carry `source`, `licence` and `attribution`
+through to the bundle, so a build can tell recorded from generated audio.
 
 A language file must supply wording for every concept in the level, and for
 every sentence a step references. Extra item keys that are not in the level

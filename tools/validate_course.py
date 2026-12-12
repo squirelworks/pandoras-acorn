@@ -175,17 +175,72 @@ def check_media(base: Path, rel: str, where: str, report: Report, required: bool
         report.warn(f"{where}: file not found (generate it, or ignore if it is a build output): {rel}")
 
 
+
+sys.path.insert(0, str(ROOT / "exporters"))
+from acornbundle import bcp47 as _bcp47  # noqa: E402  (RFC 5646 tag check shared with the bundle validator)
+
+_NOTICE_KINDS = ("legal", "disclaimer", "attribution", "other")
+
+
+def _check_localized(value, where: str, report: Report) -> None:
+    if not isinstance(value, dict):
+        report.err(f"{where}: must be a map of BCP 47 locale to text")
+        return
+    if not value:
+        report.err(f"{where}: needs at least one locale")
+        return
+    for key, text in value.items():
+        if not _bcp47.is_valid(str(key) or ""):
+            report.err(f"{where}: {key!r} is not a BCP 47 locale key")
+        if not isinstance(text, str) or not text.strip():
+            report.err(f"{where}: locale {key!r} needs non-empty text")
+
+
+def check_presentation_source(data: dict, where: str, report: Report) -> None:
+    """Optional disc-label fields on an acorn-language/1 file."""
+    if data.get("display_names") is not None:
+        _check_localized(data["display_names"], f"{where}: display_names", report)
+    if data.get("description") is not None:
+        _check_localized(data["description"], f"{where}: description", report)
+    notices = data.get("notices")
+    if notices is None:
+        return
+    if not isinstance(notices, list):
+        report.err(f"{where}: notices must be an array")
+        return
+    for i, n in enumerate(notices):
+        nw = f"{where}: notices[{i}]"
+        if not isinstance(n, dict):
+            report.err(f"{nw} must be a mapping")
+            continue
+        if n.get("kind") not in _NOTICE_KINDS:
+            report.err(f"{nw}: kind must be one of {', '.join(_NOTICE_KINDS)}, got {n.get('kind')!r}")
+        if not n.get("id"):
+            report.err(f"{nw}: needs an id")
+        text = n.get("text")
+        if n.get("must_display"):
+            if not isinstance(text, dict) or not any(isinstance(v, str) and v.strip() for v in text.values()):
+                report.err(f"{nw}: a must_display notice needs text in at least one locale")
+            elif text is not None:
+                _check_localized(text, f"{nw}.text", report)
+        elif text is not None:
+            _check_localized(text, f"{nw}.text", report)
+
+
 def check_language(data: dict, path: Path, level: dict, report: Report, require_media: bool) -> None:
     where = str(path)
     if data.get("schema") != "acorn-language/1":
         report.err(f"{where}: schema must be acorn-language/1")
     if data.get("level") != level["id"]:
         report.err(f"{where}: level {data.get('level')!r} does not match level file id {level['id']!r}")
+    for problem in _bcp47.problems(str(data.get("language") or "")):
+        report.err(f"{where}: language: {problem}")
 
     speakers = [s.get("id") for s in data.get("speakers") or [] if isinstance(s, dict)]
     if d := _dupes([s for s in speakers if s]):
         report.err(f"{where}: duplicate speaker id(s): {', '.join(d)}")
     speaker_set = set(speakers)
+    check_presentation_source(data, where, report)
 
     items = data.get("items") or {}
     if not isinstance(items, dict):
@@ -232,8 +287,17 @@ def check_takes(takes: list, speaker_set: set, path: Path, where: str, report: R
         spk = take.get("speaker")
         if spk not in speaker_set:
             report.err(f"{where}: audio take {i} refers to unknown speaker {spk!r}")
+        src = take.get("source", "synthetic")
+        if src not in ("synthetic", "human"):
+            report.err(f"{where}: audio take {i} source must be synthetic or human, got {src!r}")
+        if src == "human":
+            if not take.get("file"):
+                report.err(f"{where}: audio take {i} is a human recording and needs a file")
+            if not take.get("licence"):
+                report.warn(f"{where}: human take {i} has no licence; say how it may be redistributed")
         if take.get("file"):
-            check_media(path, take["file"], f"{where}: audio take {i}", report, required=require_media)
+            check_media(path, take["file"], f"{where}: audio take {i}", report,
+                        required=require_media or src == "human")
 
 
 def validate(level_path: Path, language_paths: list[Path], require_media: bool = False) -> Report:
@@ -332,6 +396,15 @@ def selftest() -> int:
             print("selftest: expected level id mismatch")
             _print(report)
             failures += 1
+
+        for tag, should_pass in (("la-x-classic", True), ("qaa-x-baronh", True), ("la-x-classical", False), ("de-1901-1901", False)):
+            lang_case = copy.deepcopy(good_lang)
+            lang_case["language"] = tag
+            report = validate(write(d, "level.json", good_level), [write(d, "tag.json", lang_case)])
+            if report.ok != should_pass:
+                print(f"selftest: language tag {tag!r} should {'pass' if should_pass else 'fail'}")
+                _print(report)
+                failures += 1
 
     if failures:
         print(f"selftest FAILED ({failures})")

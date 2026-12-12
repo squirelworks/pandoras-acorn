@@ -1,0 +1,17 @@
+# Tiny language-neutral level used to test disc labels and notices.
+schema: acorn-level/1
+id: disc-labels
+level: 1
+concepts:
+  - {id: hello}
+units:
+  - id: u
+    lessons:
+      - id: l
+        activities:
+          - id: vocab1
+            type: vocab
+            steps:
+              - id: see
+                present:
+                  concepts: [hello]
