@@ -1,0 +1,77 @@
+{
+  "schema": "runtime-profile/1",
+  "lang_key": "he",
+  "bcp47": "he",
+  "normalization": {
+    "store": "NFC"
+  },
+  "fold": {
+    "profiles": {
+      "strict": [],
+      "loose": [
+        "case(simple)"
+      ]
+    }
+  },
+  "tokenizer": {
+    "kind": "whitespace"
+  },
+  "font_chain": [],
+  "g2p": null,
+  "keyboard": {
+    "profiles": [
+      {
+        "id": "hebr-letters",
+        "script": "hebr",
+        "source": "derived",
+        "letters": [
+          "ב",
+          "ח",
+          "י",
+          "ל",
+          "ם",
+          "מ",
+          "ת"
+        ],
+        "shift": "none",
+        "marks": [],
+        "popovers": {},
+        "punctuation": [],
+        "translit": []
+      },
+      {
+        "id": "latn-letters",
+        "script": "latn",
+        "source": "derived",
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "e",
+          "h",
+          "i",
+          "l",
+          "m",
+          "t",
+          "y"
+        ],
+        "shift": "case",
+        "marks": [],
+        "popovers": {},
+        "punctuation": [],
+        "translit": []
+      }
+    ],
+    "default": "hebr-letters"
+  },
+  "vectors": {},
+  "scripts": {
+    "hebr": {
+      "direction": "rtl"
+    },
+    "latn": {
+      "direction": "ltr"
+    }
+  },
+  "direction": "rtl"
+}

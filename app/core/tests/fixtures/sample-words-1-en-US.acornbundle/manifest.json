@@ -1,0 +1,27 @@
+{
+  "schema": "acornbundle-manifest/1",
+  "id": "sample-words-1-en-US",
+  "family": "sample-words-1",
+  "variant": "en-US",
+  "content_version": "1.0.0",
+  "schema_versions": {
+    "acorn-export": "1",
+    "acorn-app-extras": "1",
+    "runtime-profile": "1",
+    "acornbundle-manifest": "1"
+  },
+  "hashes": {
+    "content/course.json": "9a461a0174449521b4971b342dfbd007d9a7718bcefb1da5b013d47fa35e10ee",
+    "extras/app-extras.json": "6aab18f50ce3c73a354e7d714d70170788c1429957385b03e7dea7628fbb5cbd",
+    "media/28cbb4866566a991153fbf77e6f29394ceb68b00bc31291d19cfbc8a49625dd6.webp": "28cbb4866566a991153fbf77e6f29394ceb68b00bc31291d19cfbc8a49625dd6",
+    "media/2d3b055a2aa9735b8affe13aa51511b92db728ade1729763ed81f29f64f7813c.webp": "2d3b055a2aa9735b8affe13aa51511b92db728ade1729763ed81f29f64f7813c",
+    "media/388084c3e326d04d5eb64f9aebe222f0f016411108f29145ef8ac1bdad574431.webp": "388084c3e326d04d5eb64f9aebe222f0f016411108f29145ef8ac1bdad574431",
+    "media/be9cee8fdefe6fea90f6e3a94bd379b235ce547839463584ca52853ac6a0e63f.webp": "be9cee8fdefe6fea90f6e3a94bd379b235ce547839463584ca52853ac6a0e63f",
+    "media/d66c3968c72563f29b7812fafaedf80e8b4d5566b99100c6f397988a5fa884d0.webp": "d66c3968c72563f29b7812fafaedf80e8b4d5566b99100c6f397988a5fa884d0",
+    "runtime_profile.json": "d299f625b169032f07e46070769494258ccac81be64048f7b0162bbfaaf8334a"
+  },
+  "id_aliases": {},
+  "names": {
+    "display_name": "Everyday things"
+  }
+}

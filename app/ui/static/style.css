@@ -1,0 +1,113 @@
+:root {
+  --bg: #faf8f3; --fg: #222; --muted: #6a6a6a; --accent: #6b4f2a; --card: #fff; --line: #e4ded2; --good: #1f7a3a; --bad: #a33;
+  /* UI chrome (translated unit/lesson titles, interface strings): not the course font.
+     System CJK / Hangul / Kana faces, then a generic sans. These are installed font
+     *names* only — we do not bundle or rename them. A bundled OFL face (e.g. a Noto
+     Sans CJK subset) may be added later; Noto declares no Reserved Font Name, unlike
+     Gentium, which we ship as AcornSerif. */
+  --ui-font: system-ui, "Segoe UI", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans CJK SC",
+    "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Yu Gothic", "Yu Gothic UI", "Malgun Gothic",
+    "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo",
+    "Source Han Sans", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1916; --fg: #eee; --muted: #aaa; --card: #26231f; --line: #3a352e; --accent: #d9a55b; --good: #6c6; --bad: #e77; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--ui-font); }
+/* Safe areas: the Android host already insets the web view from the status bar, cutout and navigation/gesture bar
+   (these env() values are then 0); a browser, a PWA or any host that draws edge to edge (viewport-fit=cover) gets
+   the same room from the env() insets. On Windows they are 0 and nothing changes. */
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; color: var(--accent); text-decoration: none; font-size: 1.2rem; }
+main { max-width: 720px; margin: 0 auto;
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+/* the page scrolls with its content; focused or revealed controls stop short of the bottom edge */
+html { scroll-padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+.feedback button, .row button.primary { scroll-margin-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+h2 { margin: 24px 0 8px; font-size: 1.25rem; }
+h3 { margin: 16px 0 4px; }
+.meta, .hint { color: var(--muted); font-size: 0.9rem; }
+.mono { font-family: ui-monospace, monospace; font-size: 0.9rem; }
+.cards { display: grid; gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.card h3 { margin-top: 0; }
+.native { font-size: 1.15rem; margin: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); min-height: 44px; padding: 10px 18px; }
+.feedback button.primary { margin-top: 8px; margin-bottom: 8px; }
+button.link { border: none; background: none; color: var(--accent); padding: 4px 0; }
+button[disabled] { opacity: 0.6; }
+.tray { padding-inline-start: 18px; }
+.notice { background: var(--card); border-inline-start: 4px solid var(--accent); padding: 8px 12px; margin: 12px 0; border-radius: 6px; }
+.notice-legal, .notice-disclaimer { border-inline-start-color: var(--bad); }
+.error { border: 1px solid var(--bad); padding: 8px 12px; border-radius: 8px; }
+.ok { color: var(--good); }
+.lesson-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.player-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.player-head progress { flex: 1; }
+.act-image { display: block; max-width: 100%; max-height: 45vh; margin: 8px auto; border-radius: 12px; }
+.act-text { font-size: 2rem; margin: 12px 0; text-align: center; }
+.ipa { color: var(--muted); text-align: center; font-size: 1.1rem; }
+.sound { display: block; margin: 8px auto; font-size: 1.1rem; }
+.answer { width: 100%; font-size: 1.5rem; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+.letters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.letters button { min-width: 44px; font-size: 1.2rem; padding: 6px 10px; }
+.feedback { margin-top: 12px; }
+.good { color: var(--good); font-weight: 600; }
+.bad { color: var(--bad); font-weight: 600; }
+.score { font-size: 1.5rem; }
+pre { white-space: pre-wrap; font-size: 0.8rem; background: var(--card); padding: 8px; border-radius: 6px; }
+details { margin: 8px 0; }
+.kb { margin-top: 8px; }
+.key { min-width: 44px; font-size: 1.2rem; padding: 6px 10px; }
+.key.mark { font-size: 1.3rem; }
+.key.on { background: var(--accent); color: #fff; }
+.kb-full { margin-top: 6px; }
+.translit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.chip { border-radius: 999px; font-size: 0.9rem; padding: 4px 12px; }
+.chip[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.other-script { text-align: center; }
+
+/* choice exercises */
+.instruction { margin-bottom: 0.25rem; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.5rem; margin: 1rem 0; }
+.choices.pictures { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.choice { font-size: 1.4rem; padding: 0.8rem; min-height: 3.2rem; }
+.choice-image { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.4rem; }
+.choice.right { outline: 3px solid var(--good); }
+.choice.wrong { outline: 3px solid var(--bad); }
+.lesson-row.next .meta::before { content: "▶ "; }
+.notice.lock { padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
+button[disabled] { cursor: not-allowed; }
+.setting { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.setting label { font-weight: 600; }
+.setting .hint { margin: 2px 0 0; }
+select, input[type="range"] { font: inherit; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 8px; margin: 8px 0; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; }
+.stat strong { font-size: 1.5rem; }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 80px; padding: 4px 0; }
+.bar-col { flex: 1; height: var(--h); min-height: 3px; background: var(--accent); border-radius: 3px 3px 0 0; }
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1rem 0; }
+.match-col { display: grid; gap: 8px; align-content: start; }
+.match .choice.on { outline: 3px solid var(--accent); }
+.flash-answer { margin: 12px 0; }
+.gloss { text-align: center; color: var(--muted, #667); margin: 4px 0 12px; }
+.reading-line .gloss { text-align: start; display: inline; margin: 0; }
+.reading-line { margin: 8px 0; font-size: 1.25rem; }
+.note p, .reading h3 { margin: 6px 0; }
+.draft-note { font-style: italic; }
+
+/* Ruby readings (doc 31): room above the line so readings do not collide. */
+.has-ruby { line-height: 2.2; }
+.has-ruby rt { font-size: 0.5em; opacity: 0.85; }
+.ok-box { border: 1px solid var(--good); padding: 8px 12px; border-radius: 8px; }
+.bulk-list { padding-inline-start: 18px; }
+.catalog { list-style: none; padding: 0; }
+.catalog li { padding: 8px 0; border-bottom: 1px solid rgba(128, 128, 128, 0.25); }
+.catalog li .ok { color: #1a7f37; font-weight: 600; }
+.catalog button.primary { margin-inline-start: 8px; }
+.bulk-failed strong { color: var(--bad); }
+.bulk-skipped { opacity: .8; }

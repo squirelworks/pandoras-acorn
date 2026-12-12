@@ -1,0 +1,206 @@
+{
+  "schema": "acorn-export/1",
+  "course": {
+    "id": "rtl-sample-he",
+    "lang_key": "he",
+    "bcp47": "he",
+    "variant_id": "he",
+    "title": "דוגמה",
+    "level": 1,
+    "level_id": "rtl-sample",
+    "speech_script": "hebr",
+    "review_status": "",
+    "names": {
+      "display_name": "Right-to-left sample",
+      "native_name": "דוגמה מימין לשמאל"
+    },
+    "description": {
+      "en": "Test disc: three words in a right-to-left script with a left-to-right transliteration line."
+    }
+  },
+  "scripts": [
+    {
+      "id": "hebr",
+      "direction": "rtl"
+    },
+    {
+      "id": "latn",
+      "direction": "ltr"
+    }
+  ],
+  "units": [
+    {
+      "id": "u1",
+      "lessons": [
+        {
+          "id": "l1",
+          "activities": [
+            {
+              "id": "a1",
+              "type": "words",
+              "steps": [
+                {
+                  "id": "s1",
+                  "acts": [
+                    {
+                      "id": "act-given-1",
+                      "usage": "given",
+                      "ref": "water",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "hebr": "מים",
+                        "latn": "mayim"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "מים"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "מים",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": null,
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-given-2",
+                      "usage": "given",
+                      "ref": "bread",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "hebr": "לחם",
+                        "latn": "lechem"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "לחם"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "לחם",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": null,
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-given-3",
+                      "usage": "given",
+                      "ref": "house",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "hebr": "בית",
+                        "latn": "bayit"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "בית"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "בית",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": null,
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-challenge-4",
+                      "usage": "challenge",
+                      "ref": "water",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "hebr": "מים",
+                        "latn": "mayim"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "מים"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "מים",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": null,
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-challenge-5",
+                      "usage": "challenge",
+                      "ref": "bread",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "hebr": "לחם",
+                        "latn": "lechem"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "לחם"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "לחם",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": null,
+                      "pronunciation": null
+                    },
+                    {
+                      "id": "act-challenge-6",
+                      "usage": "challenge",
+                      "ref": "house",
+                      "ref_kind": "concept",
+                      "texts": {
+                        "hebr": "בית",
+                        "latn": "bayit"
+                      },
+                      "tokens": [
+                        {
+                          "surface": "בית"
+                        }
+                      ],
+                      "answer_set": [
+                        {
+                          "text": "בית",
+                          "kind": "canonical"
+                        }
+                      ],
+                      "audio": [],
+                      "image": null,
+                      "pronunciation": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "hebr": "abcehilmtyבחילםמת"
+  },
+  "speakers": [
+    {
+      "id": "s"
+    }
+  ]
+}

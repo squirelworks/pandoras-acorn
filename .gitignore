@@ -12,3 +12,30 @@ out/
 # Generated sample media (rebuild with tools/make_sample_media.py)
 curriculum/sample-words-1/images/
 langs/en-US/audio/
+
+# acorn-app (app/): build outputs and anything that must not be committed
+app/target/
+app/**/target/
+app/node_modules/
+app/ui/node_modules/
+app/ui/dist/
+app/ui/pkg/
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/local.properties
+app/android/app/src/main/assets/web/
+app/android/app/src/main/assets/tray/
+app/tray/*.acornbundle/
+app/desktop/gen/
+app/desktop/target-win/
+app/out-*/
+app/**/__pycache__/
+# no packaged apps, course discs or private material in the repo
+app/**/*.apk
+app/**/*.aab
+app/**/*.acornbundle.zip
+app/**/*.acornbundle.zip.*
+
+# fixtures keep their media folders (the generic media/ rule above would hide new ones)
+!app/core/tests/fixtures/**/media/

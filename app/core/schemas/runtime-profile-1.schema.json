@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://squirelworks.example/schema/runtime-profile-1",
+  "title": "runtime-profile/1",
+  "description": "Declarative per-language runtime data for a language-neutral app core.",
+  "type": "object",
+  "required": [
+    "schema",
+    "bcp47"
+  ],
+  "properties": {
+    "schema": {
+      "const": "runtime-profile/1"
+    },
+    "lang_key": {
+      "type": "string"
+    },
+    "bcp47": {
+      "type": "string"
+    },
+    "normalization": {
+      "type": "object"
+    },
+    "fold": {
+      "type": "object"
+    },
+    "tokenizer": {
+      "type": "object"
+    },
+    "font_chain": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "family"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "licence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lang": {
+            "type": "string",
+            "description": "BCP 47 tag that selects glyph forms (Han shapes, locl)."
+          },
+          "scripts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Course scripts this font serves; the validator checks coverage."
+          },
+          "subset": {
+            "type": "boolean",
+            "description": "The file holds only the glyphs the course needs."
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "g2p": {},
+    "keyboard": {
+      "type": "object",
+      "description": "Input data for an on-screen keyboard (doc 28 §3.5.1). Empty means the app offers none.",
+      "properties": {
+        "default": {
+          "type": "string"
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/input_profile"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "vectors": {
+      "type": "object"
+    },
+    "direction": {
+      "enum": [
+        "ltr",
+        "rtl"
+      ],
+      "description": "Direction of the speech script; ltr when absent."
+    },
+    "scripts": {
+      "type": "object",
+      "description": "Per course script: authored direction. Text spans carry lang and dir; the app never reorders text itself.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          },
+          "ruby": {
+            "type": "object",
+            "description": "Reading annotation (ruby, e.g. pinyin or furigana) for this script: another course script supplies the reading.",
+            "required": [
+              "aligned_script"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "chinese_ideographs",
+                  "specified_in_act_text"
+                ],
+                "description": "Which characters carry an annotation."
+              },
+              "aligned_script": {
+                "type": "string",
+                "description": "Course script id whose text is the reading."
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "input_profile": {
+      "type": "object",
+      "required": [
+        "id",
+        "script",
+        "letters"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "script": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Course script id (a key of the acts' texts)."
+        },
+        "source": {
+          "enum": [
+            "derived",
+            "authored"
+          ]
+        },
+        "letters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Base letters in display order."
+        },
+        "shift": {
+          "enum": [
+            "case",
+            "none"
+          ],
+          "description": "case: a shift layer gives the upper-case letters."
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Combining marks offered as dead/combining keys."
+        },
+        "popovers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Base letter -> composed forms that occur in the course (no impossible stacks)."
+        },
+        "punctuation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "translit": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^input/translit/[a-z0-9][a-z0-9-]*\\.json$"
+          },
+          "description": "acorn-translit/1 tables (bundle paths) that type into this script."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "acornbundle-manifest/1",
+  "id": "rtl-sample-he",
+  "family": "rtl-sample",
+  "variant": "he",
+  "content_version": "1.0.0",
+  "schema_versions": {
+    "acorn-export": "1",
+    "acorn-app-extras": "1",
+    "runtime-profile": "1",
+    "acornbundle-manifest": "1"
+  },
+  "hashes": {
+    "content/course.json": "9cab020d4f6ef318fbc1b22f417b3dcd4dfb1d10354288364281c4cde40020c5",
+    "extras/app-extras.json": "6aab18f50ce3c73a354e7d714d70170788c1429957385b03e7dea7628fbb5cbd",
+    "runtime_profile.json": "afff1877aecac4b421bf2a59686dbc34da6c6742a2cdf5d288facaeaac54ac59"
+  },
+  "id_aliases": {},
+  "names": {
+    "display_name": "Right-to-left sample",
+    "native_name": "דוגמה מימין לשמאל"
+  },
+  "description": {
+    "en": "Test disc: three words in a right-to-left script with a left-to-right transliteration line."
+  }
+}
